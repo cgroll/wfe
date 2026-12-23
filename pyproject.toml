@@ -13,7 +13,11 @@ dependencies = [
     "nbconvert>=7.17.1",
     "nbformat>=5.10.0",
     # data stack (project-specific)
-    "xarray>=2024.10.0",
+    # xarray <2026.9: newer releases pass a zarr_format kwarg unconditionally,
+    # which the zarr v2 API (pinned below) rejects — verified 2026-12-23:
+    # 2026.7.0 opens local + GCS zarr v2 stores, 2026.9.0/2026.12.0 raise
+    # TypeError: open_group() got an unexpected keyword argument 'zarr_format'.
+    "xarray>=2024.10.0,<2026.9",
     "numpy>=1.26.0",
     "pandas>=2.2.0",
     "matplotlib>=3.9.0",
@@ -22,15 +26,19 @@ dependencies = [
     "gcsfs>=2024.10.0",   # anonymous access to gs://weatherbench2
     "zarr>=2.18,<3",      # WB2 stores are Zarr v2
     "h5netcdf>=1.4",      # local NetCDF files (era5_de_hourly, ifs_ext_de)
+    "h5py>=3.12",         # h5netcdf backend — required to open the local NetCDFs
+    "pyyaml>=6.0",        # data/catalog.yaml read/write (wfe/catalog.py)
     # optional — add when needed:
     # "dvc-gs>=3.0",       # DVC remote on GCS
     # "weatherbench2 @ git+https://github.com/google-research/weatherbench2.git",
     # "cartopy>=0.23",     # maps
+    "netcdf4>=1.7.6",
 ]
 
 [dependency-groups]
 dev = [
     "pre-commit>=4.0.0",
+    "pytest>=8.3.0",
 ]
 
 [build-system]

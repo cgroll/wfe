@@ -1,7 +1,7 @@
 ---
 id: T-001
 title: "Build data access layer with grid consistency checks"
-state: ready
+state: done
 milestone: M1
 change: ""
 learning: "L-001"
@@ -35,14 +35,23 @@ the report flags the known `sibling-project-a` failure mode (reproduced on the
 old climatology artifact) instead of passing silently.
 
 ## Acceptance criteria
-- [ ] `wfe` module with dataset openers + `check_grid()` (or similar) with tests
-- [ ] DVC stage in `dvc.yaml`; `make run` executes it; example stages removed
-- [ ] Check report written to `output/reports/` and reproduced failure mode demonstrated
-- [ ] Paths only via `wfe/paths.py`; no hardcoded absolute paths
-- [ ] Book: short notebook or chapter update showing the check in action
+- [x] `wfe` module with dataset openers + `check_grid()` (or similar) with tests
+- [x] Longitude convention normalization (0–360 vs −180–180) with **explicit test cases** that reproduce the L-001 failure mode (ACC on 19/37 longitudes) — the check must fail loudly on the old climatology artifact, not pass silently
+- [x] DVC stage in `dvc.yaml`; `make run` executes it; example stages removed
+- [x] Check report written to `output/reports/` and reproduced failure mode demonstrated
+- [x] Paths only via `wfe/paths.py`; no hardcoded absolute paths
+- [x] Book: short notebook or chapter update showing the check in action
+
+## Review result (2026-12-23, reviewer agent, independent re-measurement)
+All 6 ACs verified met. Success criterion met: 19/37 exact-join survivors and
+real xarray subtraction reproduced independently on the old artifacts; report
+verdict FAILED (loud). 24/24 tests pass. Minor non-blocking findings recorded
+in learning L-002: duplicate-coordinate crash bypasses GridReport; region
+coverage lenient at sub-step edges; "ambiguous" convention treated as
+compatible with "mixed"; DVC deps track code only, not data inputs (→ T-002).
 
 ## References
-- Spec / ADR / learning: ADR-000, L-001, `book/markdown/data-requirements.md`
+- Spec / ADR / learning: ADR-000, ADR-002 (data catalog), ADR-003 (DVC integration), L-001, `book/markdown/data-requirements.md`
 - Files to touch: `wfe/paths.py`, new `wfe/data_access.py` (name TBD), `pipeline/01_*.py`, `dvc.yaml`
 - Shared code to reuse: download scripts in `../sibling-project-b/reference/synthetic-weather-trading/pipeline/`
 

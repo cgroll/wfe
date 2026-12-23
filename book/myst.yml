@@ -8,6 +8,8 @@ project:
     - '**.ipynb_checkpoints'
   toc:
     - file: markdown/index.md
+    - file: markdown/project-overview.md
+    - file: markdown/data-catalog-explained.md
     - title: Understanding metrics
       children:
         - file: markdown/metrics-overview.md
@@ -24,7 +26,9 @@ project:
         - pattern: markdown/learnings/*.md
     - title: Analysis
       children:
-        - file: notebooks/02_analyse_example.ipynb
+        - file: notebooks/02_grid_checks.ipynb
+        - file: notebooks/02_wb2_replication.ipynb
+        - file: notebooks/02_brier_event_definition.ipynb
 site:
   options:
     folders: true

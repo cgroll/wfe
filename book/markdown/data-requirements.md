@@ -80,4 +80,12 @@ recorded as learning L-001):
 **Consequence for this framework:** before every evaluation, grid assertions
 run (equal coordinate lengths + `allclose` with tolerance, ensemble dimension
 check, unified longitude convention) — fail loudly instead of silently
-corrupting. First implementation: ticket T-001 in `pm/tickets/`.
+corrupting. **Implemented in T-001** as the single checked access path
+`wfe/data_access.py` (`open_wb2` / `open_local` / `normalize_longitude` /
+`check_grid` / `assert_grid`): the exact inner-join simulation catches what
+`allclose` misses, and `assert_grid` raises `GridMismatchError` in any
+evaluation stage. DVC stage `check_data_access` writes the report to
+`output/reports/grid_check_report.md` and reproduces the L-001 failure mode
+(19 of 37 longitudes) on the old `sibling-project-a` climatology artifact;
+the notebook [Grid checks in action](../notebooks/02_grid_checks.ipynb) shows
+the checks running on real data. Tests: `uv run pytest tests/ -v`.

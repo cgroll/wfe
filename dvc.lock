@@ -1,42 +1,481 @@
 schema: '2.0'
 stages:
-  download_example:
-    cmd: uv run python pipeline/01_download_example.py
+  check_data_access:
+    cmd: uv run python pipeline/01_check_data_access.py
     deps:
-    - path: pipeline/01_download_example.py
+    - path: pipeline/01_check_data_access.py
       hash: md5
-      md5: 398f0528f3dacbe6c27f528f0b9120ad
-      size: 974
+      md5: bbadb754333e677969622f77f077f563
+      size: 12929
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
     outs:
-    - path: data/downloads/example_data.parquet
+    - path: output/reports/grid_check_report.json
       hash: md5
-      md5: 018f2298ceca482c45be800de9bb0c10
-      size: 165268
-  process_example:
+      md5: f14783f90c839b1fd92c6306497e228e
+      size: 44403
+    - path: output/reports/grid_check_report.md
+      hash: md5
+      md5: 999a48256e2a4c9e3d423017d80a3080
+      size: 18773
+  show_grid_checks:
     cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
-      python3 --output book/notebooks/02_analyse_example.ipynb 
-      pipeline/02_analyse_example.py && uv run python 
-      pipeline/_strip_jupytext_metadata.py 
-      book/notebooks/02_analyse_example.ipynb
+      python3 --output book/notebooks/02_grid_checks.ipynb 
+      pipeline/02_show_grid_checks.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py book/notebooks/02_grid_checks.ipynb
     deps:
-    - path: data/downloads/example_data.parquet
+    - path: output/reports/grid_check_report.json
       hash: md5
-      md5: 018f2298ceca482c45be800de9bb0c10
-      size: 165268
-    - path: pipeline/02_analyse_example.py
+      md5: f14783f90c839b1fd92c6306497e228e
+      size: 44403
+    - path: pipeline/02_show_grid_checks.py
       hash: md5
-      md5: ecd0c00cabb6ab2c36ebb8663eb29329
-      size: 2000
+      md5: e042528cd5e975755589675d9f335f36
+      size: 7828
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
     outs:
-    - path: book/notebooks/02_analyse_example.ipynb
+    - path: book/notebooks/02_grid_checks.ipynb
       hash: md5
-      md5: 516d0602f7466d6cef24820a7a33399b
-      size: 4760
-    - path: output/images/02_category_dist.png
+      md5: 84ac0f1c2a68e5c485b2ef6715cede9b
+      size: 20679
+    - path: output/images/02_l001_longitude_join_loss.png
       hash: md5
-      md5: 386d9a8a19f9aa84d3c71cae5149c25b
-      size: 40443
-    - path: output/images/02_daily_average.png
+      md5: c92fc8feafc8b258146ae9bfba3fb728
+      size: 64468
+  download_catalog_demo:
+    cmd: uv run python pipeline/01_download_catalog_demo.py
+    deps:
+    - path: data/catalog.yaml
       hash: md5
-      md5: 8e7046ced1ffd391bdfced90bf04fd34
-      size: 179776
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: pipeline/01_download_catalog_demo.py
+      hash: md5
+      md5: 4b6915f37482a6852eb3957b40fc4a40
+      size: 5209
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    outs:
+    - path: data/raw/demo_synthetic_t2m.zarr
+      hash: md5
+      md5: 87ab9dca87db60731aa9b19db37921ef.dir
+      size: 4969
+      nfiles: 15
+  download_wb2_subset:
+    cmd: uv run python pipeline/01_download_wb2_subset.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: pipeline/01_download_wb2_subset.py
+      hash: md5
+      md5: 07922e570169a757e022f04e12154b99
+      size: 13161
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    outs:
+    - path: data/raw/wb2_era5_t2m_2022.zarr
+      hash: md5
+      md5: 66391e0b12ad1209c52b28dbe05c039c.dir
+      size: 115152795
+      nfiles: 205
+    - path: data/raw/wb2_ifs_ens_t2m_2022.zarr
+      hash: md5
+      md5: 75759b8a5e7f6484aa544100df45742b.dir
+      size: 3323821586
+      nfiles: 5857
+    - path: data/raw/wb2_ref_ens_mean_vs_era5_240x121_2022.nc
+      hash: md5
+      md5: 3645b3f6ac875b3d91e2dc2bec68465f
+      size: 2181840
+  evaluate_wb2_replication:
+    cmd: uv run python pipeline/01_evaluate_wb2_replication.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: data/raw/wb2_era5_t2m_2022.zarr
+      hash: md5
+      md5: 66391e0b12ad1209c52b28dbe05c039c.dir
+      size: 115152795
+      nfiles: 205
+    - path: data/raw/wb2_ifs_ens_t2m_2022.zarr
+      hash: md5
+      md5: 75759b8a5e7f6484aa544100df45742b.dir
+      size: 3323821586
+      nfiles: 5857
+    - path: data/raw/wb2_ref_ens_mean_vs_era5_240x121_2022.nc
+      hash: md5
+      md5: 3645b3f6ac875b3d91e2dc2bec68465f
+      size: 2181840
+    - path: pipeline/01_evaluate_wb2_replication.py
+      hash: md5
+      md5: 3bd1191ac988c5979e35acfffa82f93e
+      size: 27685
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    - path: wfe/wb2_metrics.py
+      hash: md5
+      md5: a7947dd7682424229e0493ca502a260d
+      size: 12151
+    outs:
+    - path: data/processed/wb2_ifs_ens_t2m_2022_per_init_mse.nc
+      hash: md5
+      md5: b47a80de8f6229fd44d621fb5942165b
+      size: 12171753
+    - path: data/processed/wb2_ifs_ens_t2m_2022_rmse_vs_reference.nc
+      hash: md5
+      md5: d2cd5c26555b410ea73108f6b1da0150
+      size: 97017
+    - path: output/reports/wb2_replication_grid_checks.md
+      hash: md5
+      md5: 4e2ab61e90c408b6b539f0aca50d77dd
+      size: 3868
+    - path: output/reports/wb2_replication_report.md
+      hash: md5
+      md5: 5129b95aa1d2a5a23d394003dbbd7d31
+      size: 7436
+  wb2_replication_comparison:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_wb2_replication.ipynb 
+      pipeline/02_wb2_replication_comparison.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_wb2_replication.ipynb
+    deps:
+    - path: data/processed/wb2_ifs_ens_t2m_2022_per_init_mse.nc
+      hash: md5
+      md5: b47a80de8f6229fd44d621fb5942165b
+      size: 12171753
+    - path: data/processed/wb2_ifs_ens_t2m_2022_rmse_vs_reference.nc
+      hash: md5
+      md5: d2cd5c26555b410ea73108f6b1da0150
+      size: 97017
+    - path: output/reports/wb2_replication_report.md
+      hash: md5
+      md5: 5129b95aa1d2a5a23d394003dbbd7d31
+      size: 7436
+    - path: pipeline/02_wb2_replication_comparison.py
+      hash: md5
+      md5: 9eb3996946810656b0b398db977a08f2
+      size: 11440
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    outs:
+    - path: book/notebooks/02_wb2_replication.ipynb
+      hash: md5
+      md5: 4b29cd9c858c5ea4d125a26f45d89837
+      size: 31865
+    - path: output/images/02_wb2_init_range_sensitivity.png
+      hash: md5
+      md5: 3f8b2b7bbd2a22c423587c9a9d92a2f7
+      size: 90010
+    - path: output/images/02_wb2_rmse_curve_comparison.png
+      hash: md5
+      md5: bf3faa325f8aa1e6be4aeb457e44aa5f
+      size: 224251
+    - path: output/images/02_wb2_rmse_deviation.png
+      hash: md5
+      md5: 1e0bf1c1c2fa95d1dbc0acf4299154c5
+      size: 110021
+  download_t004_subsets:
+    cmd: uv run python pipeline/01_download_t004_subsets.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: pipeline/01_download_t004_subsets.py
+      hash: md5
+      md5: 7b3a7f157037571e7446b832ce6acafd
+      size: 25397
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    - path: wfe/transfer_plan.py
+      hash: md5
+      md5: 2e561147470b2e04737497ffafe3989d
+      size: 10507
+    outs:
+    - path: data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr
+      hash: md5
+      md5: a305211105358399f76f1bf9a8a0ca0f.dir
+      size: 387067
+      nfiles: 35
+    - path: data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      hash: md5
+      md5: c6f92d6045f1b4526a44d1b76d645b00.dir
+      size: 119717130
+      nfiles: 5497
+    - path: data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+      hash: md5
+      md5: 3eb0bef56a7be63bfa021544ec56aabc.dir
+      size: 167121139
+      nfiles: 183
+  compute_p10_climatology:
+    cmd: uv run python pipeline/01_compute_p10_climatology.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      hash: md5
+      md5: c6f92d6045f1b4526a44d1b76d645b00.dir
+      size: 119717130
+      nfiles: 5497
+    - path: pipeline/01_compute_p10_climatology.py
+      hash: md5
+      md5: 93c5539b274fa917c0825e3781efc174
+      size: 8520
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/climatology.py
+      hash: md5
+      md5: f067f55a179a1ef03a17300c35888f23
+      size: 14804
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    outs:
+    - path: data/processed/era5_t2m_p10_climatology_europe_1991_2020.zarr
+      hash: md5
+      md5: 28410eeaf090d3a865c1f7f00eca1e61.dir
+      size: 4799362
+      nfiles: 36
+  define_t004_events:
+    cmd: uv run python pipeline/01_define_t004_events.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: data/processed/era5_t2m_p10_climatology_europe_1991_2020.zarr
+      hash: md5
+      md5: 28410eeaf090d3a865c1f7f00eca1e61.dir
+      size: 4799362
+      nfiles: 36
+    - path: data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      hash: md5
+      md5: c6f92d6045f1b4526a44d1b76d645b00.dir
+      size: 119717130
+      nfiles: 5497
+    - path: data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+      hash: md5
+      md5: 3eb0bef56a7be63bfa021544ec56aabc.dir
+      size: 167121139
+      nfiles: 183
+    - path: pipeline/01_define_t004_events.py
+      hash: md5
+      md5: 0edbe2d9c5b805050a2399fb42aff36d
+      size: 8929
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/climatology.py
+      hash: md5
+      md5: f067f55a179a1ef03a17300c35888f23
+      size: 14804
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    outs:
+    - path: data/processed/t004_event_thresholds_europe_2022m01.nc
+      hash: md5
+      md5: bd04855c13d3d535917c987ddb69344a
+      size: 42922331
+  evaluate_t004_brier:
+    cmd: uv run python pipeline/01_evaluate_t004_brier.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: cb02a1a4c5e46a4fcbaa81284fcd8d32
+      size: 9032
+    - path: data/processed/t004_event_thresholds_europe_2022m01.nc
+      hash: md5
+      md5: bd04855c13d3d535917c987ddb69344a
+      size: 42922331
+    - path: data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr
+      hash: md5
+      md5: a305211105358399f76f1bf9a8a0ca0f.dir
+      size: 387067
+      nfiles: 35
+    - path: data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      hash: md5
+      md5: c6f92d6045f1b4526a44d1b76d645b00.dir
+      size: 119717130
+      nfiles: 5497
+    - path: data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+      hash: md5
+      md5: 3eb0bef56a7be63bfa021544ec56aabc.dir
+      size: 167121139
+      nfiles: 183
+    - path: pipeline/01_evaluate_t004_brier.py
+      hash: md5
+      md5: c6a7c14c892f6af22dd2edf662cb9570
+      size: 39941
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 78612c65a82a35fe7a82b13889af719b
+      size: 18667
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    - path: wfe/probabilistic_metrics.py
+      hash: md5
+      md5: 7760463c490eca7f5b645334bc1739a5
+      size: 11809
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    outs:
+    - path: data/processed/t004_brier_per_lead.nc
+      hash: md5
+      md5: f15d8f1c35d777f864f5da7b35f441df
+      size: 42573
+    - path: data/processed/t004_reliability_bins.nc
+      hash: md5
+      md5: 17473243cf6f863e208d0e4c09a38847
+      size: 16479
+    - path: output/reports/t004_brier_report.md
+      hash: md5
+      md5: dc8b5e4ed605ccb4e90322226871ff8d
+      size: 9898
+    - path: output/reports/t004_grid_checks.md
+      hash: md5
+      md5: 1441cd050aaca276532518437bd329bf
+      size: 4469
+  t004_brier_notebook:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_brier_event_definition.ipynb 
+      pipeline/02_brier_event_definition.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_brier_event_definition.ipynb
+    deps:
+    - path: data/processed/t004_brier_per_lead.nc
+      hash: md5
+      md5: f15d8f1c35d777f864f5da7b35f441df
+      size: 42573
+    - path: data/processed/t004_event_thresholds_europe_2022m01.nc
+      hash: md5
+      md5: bd04855c13d3d535917c987ddb69344a
+      size: 42922331
+    - path: data/processed/t004_reliability_bins.nc
+      hash: md5
+      md5: 17473243cf6f863e208d0e4c09a38847
+      size: 16479
+    - path: output/reports/t004_brier_report.md
+      hash: md5
+      md5: dc8b5e4ed605ccb4e90322226871ff8d
+      size: 9898
+    - path: pipeline/02_brier_event_definition.py
+      hash: md5
+      md5: d4d025dc7660a3ed4d5a11653b3309e9
+      size: 12916
+    - path: wfe/paths.py
+      hash: md5
+      md5: 44e296e0f57051537afc626ae0c218eb
+      size: 13524
+    outs:
+    - path: book/notebooks/02_brier_event_definition.ipynb
+      hash: md5
+      md5: cbd8a6a671cfe4e13b00d1ef901946d8
+      size: 19766
+    - path: output/images/02_t004_brier_per_lead.png
+      hash: md5
+      md5: 737d567ba198f53ddb54d97de70cbb40
+      size: 259707
+    - path: output/images/02_t004_reliability_diagrams.png
+      hash: md5
+      md5: e8e984f23347d77be51e7fc370eda42d
+      size: 282514
+    - path: output/images/02_t004_threshold_maps.png
+      hash: md5
+      md5: d58175895c5fcc5a9ccce8c6f8da2123
+      size: 148081

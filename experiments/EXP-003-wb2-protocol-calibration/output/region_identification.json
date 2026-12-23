@@ -1,0 +1,257 @@
+{
+  "init_range": [
+    "2022-01-01T00:00",
+    "2022-12-15T12:00"
+  ],
+  "n_inits": 698,
+  "public_box_verification": {
+    "global": {
+      "max_rel_dev": 1.644865336150311e-14,
+      "mean_rel_dev": 3.685432582581987e-16
+    },
+    "global_land": {
+      "max_rel_dev": 1.7640715759481112e-15,
+      "mean_rel_dev": 5.448738053952609e-16
+    },
+    "tropics": {
+      "max_rel_dev": 4.75618986268229e-15,
+      "mean_rel_dev": 2.08194568935904e-16
+    },
+    "tropics_land": {
+      "max_rel_dev": 7.973170746720504e-16,
+      "mean_rel_dev": 2.5825061265360147e-16
+    },
+    "northern-hemisphere": {
+      "max_rel_dev": 6.1772725835352894e-15,
+      "mean_rel_dev": 2.318594460821349e-16
+    },
+    "northern-hemisphere_land": {
+      "max_rel_dev": 4.431576210580718e-15,
+      "mean_rel_dev": 5.773962725359664e-16
+    },
+    "southern-hemisphere": {
+      "max_rel_dev": 2.8992858845229093e-15,
+      "mean_rel_dev": 1.7596914271989198e-16
+    },
+    "southern-hemisphere_land": {
+      "max_rel_dev": 8.420384437655291e-16,
+      "mean_rel_dev": 3.0172356188012217e-16
+    },
+    "europe": {
+      "max_rel_dev": 1.3436427787470335e-15,
+      "mean_rel_dev": 1.152123384467495e-16
+    },
+    "europe_land": {
+      "max_rel_dev": 8.187152847187001e-16,
+      "mean_rel_dev": 2.241667614760759e-16
+    },
+    "north-america": {
+      "max_rel_dev": 3.915568920579912e-16,
+      "mean_rel_dev": 8.413750743641556e-17
+    },
+    "north-america_land": {
+      "max_rel_dev": 9.269204711359516e-16,
+      "mean_rel_dev": 2.9916314312678923e-16
+    },
+    "north-atlantic": {
+      "max_rel_dev": 1.3064676769293038e-15,
+      "mean_rel_dev": 1.412039099024926e-16
+    },
+    "north-atlantic_land": {
+      "max_rel_dev": 4.0005857566438827e-16,
+      "mean_rel_dev": 1.0199288051366206e-16
+    },
+    "north-pacific": {
+      "max_rel_dev": 6.598420342058356e-16,
+      "mean_rel_dev": 1.1807177333910059e-16
+    },
+    "north-pacific_land": {
+      "max_rel_dev": 4.3866464037012907e-16,
+      "mean_rel_dev": 2.279710344457655e-16
+    },
+    "east-asia": {
+      "max_rel_dev": 3.3867675810759744e-16,
+      "mean_rel_dev": 8.459325025201645e-17
+    },
+    "east-asia_land": {
+      "max_rel_dev": 7.836737490632688e-16,
+      "mean_rel_dev": 1.8736135438460167e-16
+    },
+    "ausnz": {
+      "max_rel_dev": 3.3794331174024374e-16,
+      "mean_rel_dev": 8.052005172693305e-17
+    },
+    "ausnz_land": {
+      "max_rel_dev": 3.8714277406709483e-16,
+      "mean_rel_dev": 1.032247663241177e-16
+    },
+    "arctic": {
+      "max_rel_dev": 2.1687143496096626e-15,
+      "mean_rel_dev": 1.6433441148765834e-16
+    },
+    "arctic_land": {
+      "max_rel_dev": 1.6064653802928284e-15,
+      "mean_rel_dev": 4.926305413758339e-16
+    },
+    "antarctic": {
+      "max_rel_dev": 6.723858968573997e-16,
+      "mean_rel_dev": 3.4527748571725844e-16
+    },
+    "antarctic_land": {
+      "max_rel_dev": 3.578547206182852e-15,
+      "mean_rel_dev": 4.290083011644781e-16
+    }
+  },
+  "worst_public_max_rel_dev": 1.644865336150311e-14,
+  "identified_boxes": {
+    "northern-africa": {
+      "box_indices": {
+        "lat_i0": 64,
+        "lat_i1": 81,
+        "lon_j0": 232,
+        "lon_j1": 25,
+        "lon_wrap": true
+      },
+      "lat_slice": [
+        5.249999999999974,
+        32.250000000000014
+      ],
+      "lon_slice": [
+        [
+          347.25,
+          null
+        ],
+        [
+          null,
+          38.24999999999999
+        ]
+      ],
+      "selected_lat_values": [
+        5.999999999999996,
+        31.499999999999993
+      ],
+      "selected_lon_values": [
+        348.0,
+        358.5,
+        0.0,
+        37.49999999999999
+      ],
+      "max_rel_dev_rmse": 5.650573889829903e-16,
+      "land_variant_max_rel_dev": 5.43345124623666e-16,
+      "n_filter_candidates": 1
+    },
+    "southern-africa": {
+      "box_indices": {
+        "lat_i0": 41,
+        "lat_i1": 63,
+        "lon_j0": 9,
+        "lon_j1": 25,
+        "lon_wrap": false
+      },
+      "lat_slice": [
+        -29.25000000000003,
+        5.250000000000021
+      ],
+      "lon_slice": [
+        12.75,
+        38.24999999999999
+      ],
+      "selected_lat_values": [
+        -28.500000000000007,
+        4.5
+      ],
+      "selected_lon_values": [
+        13.5,
+        37.49999999999999
+      ],
+      "max_rel_dev_rmse": 3.7989607319598016e-16,
+      "land_variant_max_rel_dev": 3.751371361959072e-16,
+      "n_filter_candidates": 1
+    },
+    "south-america": {
+      "box_indices": {
+        "lat_i0": 34,
+        "lat_i1": 63,
+        "lon_j0": 190,
+        "lon_j1": 210,
+        "lon_wrap": false
+      },
+      "lat_slice": [
+        -39.75000000000003,
+        5.250000000000021
+      ],
+      "lon_slice": [
+        284.25,
+        315.75
+      ],
+      "selected_lat_values": [
+        -39.00000000000001,
+        4.5
+      ],
+      "selected_lon_values": [
+        285.0,
+        315.0
+      ],
+      "max_rel_dev_rmse": 8.002325757428153e-16,
+      "land_variant_max_rel_dev": 6.231344994939212e-16,
+      "n_filter_candidates": 1
+    },
+    "west-asia": {
+      "box_indices": {
+        "lat_i0": 71,
+        "lat_i1": 100,
+        "lon_j0": 29,
+        "lon_j1": 68,
+        "lon_wrap": false
+      },
+      "lat_slice": [
+        15.749999999999972,
+        60.75000000000001
+      ],
+      "lon_slice": [
+        42.75,
+        102.74999999999999
+      ],
+      "selected_lat_values": [
+        16.499999999999993,
+        59.999999999999986
+      ],
+      "selected_lon_values": [
+        43.5,
+        101.99999999999999
+      ],
+      "max_rel_dev_rmse": 3.9311475070022353e-16,
+      "land_variant_max_rel_dev": 4.82593862208111e-16,
+      "n_filter_candidates": 1
+    },
+    "south-east-asia": {
+      "box_indices": {
+        "lat_i0": 52,
+        "lat_i1": 76,
+        "lon_j0": 64,
+        "lon_j1": 83,
+        "lon_wrap": false
+      },
+      "lat_slice": [
+        -12.750000000000025,
+        24.75000000000002
+      ],
+      "lon_slice": [
+        95.25,
+        125.24999999999999
+      ],
+      "selected_lat_values": [
+        -12.000000000000004,
+        24.0
+      ],
+      "selected_lon_values": [
+        96.0,
+        124.49999999999999
+      ],
+      "max_rel_dev_rmse": 5.763031128307972e-16,
+      "land_variant_max_rel_dev": 3.903820443319776e-16,
+      "n_filter_candidates": 1
+    }
+  },
+  "elapsed_s": 181.26634621620178
+}

@@ -1,0 +1,1343 @@
+{
+  "generated": "2026-12-23 16:59 UTC",
+  "all_verifications_passed": true,
+  "verifications": [
+    {
+      "description": "C1 raw pair fails loudly on longitude convention",
+      "passed": true
+    },
+    {
+      "description": "C2 normalized pair passes as safe subset",
+      "passed": true
+    },
+    {
+      "description": "D1 grid differences between the two IFS ENS holdings are flagged",
+      "passed": true
+    },
+    {
+      "description": "D2 ensemble dimension difference is flagged (WB2 'number' vs local aggregated)",
+      "passed": true
+    },
+    {
+      "description": "D3 lead-time representation difference is flagged (WB2 prediction_timedelta int64 hours vs local lead_hours int32)",
+      "passed": true
+    },
+    {
+      "description": "D4 WB2 prediction_timedelta (int64, hours) converts to timedelta64",
+      "passed": true
+    },
+    {
+      "description": "E1 L-001 old pair fails loudly (not silently)",
+      "passed": true
+    },
+    {
+      "description": "E2 exact-join simulation reproduces 19 of 37 longitudes",
+      "passed": true
+    },
+    {
+      "description": "E3 real xarray subtraction keeps exactly 19 longitudes",
+      "passed": true
+    },
+    {
+      "description": "E4a normalization fixes the float-noise join loss (19 -> 29 survivors)",
+      "passed": true
+    },
+    {
+      "description": "E4b domain truncation still fails loudly after normalization",
+      "passed": true
+    },
+    {
+      "description": "F1 old forecast vs observations passes",
+      "passed": true
+    },
+    {
+      "description": "F2 WB2 era5 vs WB2 climatology passes",
+      "passed": true
+    }
+  ],
+  "sections": [
+    {
+      "title": "A/B: dataset summaries via the checked access path",
+      "ok": true,
+      "summaries": [
+        {
+          "name": "wb2_era5_6h_240x121",
+          "source": "gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "time": 93544,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 13
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_dewpoint_temperature",
+            "2m_temperature",
+            "above_ground",
+            "ageostrophic_wind_speed",
+            "angle_of_sub_gridscale_orography",
+            "anisotropy_of_sub_gridscale_orography",
+            "boundary_layer_height",
+            "divergence",
+            "eddy_kinetic_energy",
+            "geopotential",
+            "geopotential_at_surface",
+            "geostrophic_wind_speed",
+            "high_vegetation_cover",
+            "integrated_vapor_transport",
+            "lake_cover",
+            "land_sea_mask",
+            "lapse_rate",
+            "leaf_area_index_high_vegetation",
+            "leaf_area_index_low_vegetation",
+            "low_vegetation_cover",
+            "mean_sea_level_pressure",
+            "mean_surface_latent_heat_flux",
+            "mean_surface_net_long_wave_radiation_flux",
+            "mean_surface_net_short_wave_radiation_flux",
+            "mean_surface_sensible_heat_flux",
+            "mean_top_downward_short_wave_radiation_flux",
+            "mean_top_net_long_wave_radiation_flux",
+            "mean_top_net_short_wave_radiation_flux",
+            "mean_vertically_integrated_moisture_divergence",
+            "potential_vorticity",
+            "relative_humidity",
+            "sea_ice_cover",
+            "sea_surface_temperature",
+            "slope_of_sub_gridscale_orography",
+            "snow_depth",
+            "soil_type",
+            "specific_humidity",
+            "standard_deviation_of_filtered_subgrid_orography",
+            "standard_deviation_of_orography",
+            "surface_pressure",
+            "temperature",
+            "total_cloud_cover",
+            "total_column_vapor",
+            "total_column_water",
+            "total_column_water_vapour",
+            "total_precipitation_12hr",
+            "total_precipitation_24hr",
+            "total_precipitation_6hr",
+            "type_of_high_vegetation",
+            "type_of_low_vegetation",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "vertical_velocity",
+            "volumetric_soil_water_layer_1",
+            "volumetric_soil_water_layer_2",
+            "volumetric_soil_water_layer_3",
+            "volumetric_soil_water_layer_4",
+            "vorticity",
+            "wind_speed"
+          ],
+          "longitude_convention": "0..360",
+          "longitude_range": [
+            0.0,
+            358.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        },
+        {
+          "name": "local_era5_z500 (2019.zarr)",
+          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "sizes": {
+            "time": 1460,
+            "latitude": 41,
+            "longitude": 81
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "z500"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -79.5,
+            40.5
+          ],
+          "latitude_range": [
+            29.999999999999993,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "access_path",
+          "status": "pass",
+          "message": "WB2 dataset opened anonymously via open_wb2(); local holding opened via open_local() with paths from wfe/paths.py (no hardcoded absolute paths)"
+        },
+        {
+          "name": "wb2_longitude_convention",
+          "status": "pass",
+          "message": "WB2 store uses longitude convention 0..360 (range (0.0, 358.5)) \u2014 must be normalized before combining with -180..180 holdings"
+        },
+        {
+          "name": "local_longitude_convention",
+          "status": "pass",
+          "message": "local holding uses longitude convention -180..180 (range (-79.5, 40.5))"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "check_grid: wb2_era5  vs  local_z500  (expect=subset)",
+      "ok": false,
+      "summaries": [
+        {
+          "name": "wb2_era5",
+          "source": "gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "time": 93544,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 13
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_dewpoint_temperature",
+            "2m_temperature",
+            "above_ground",
+            "ageostrophic_wind_speed",
+            "angle_of_sub_gridscale_orography",
+            "anisotropy_of_sub_gridscale_orography",
+            "boundary_layer_height",
+            "divergence",
+            "eddy_kinetic_energy",
+            "geopotential",
+            "geopotential_at_surface",
+            "geostrophic_wind_speed",
+            "high_vegetation_cover",
+            "integrated_vapor_transport",
+            "lake_cover",
+            "land_sea_mask",
+            "lapse_rate",
+            "leaf_area_index_high_vegetation",
+            "leaf_area_index_low_vegetation",
+            "low_vegetation_cover",
+            "mean_sea_level_pressure",
+            "mean_surface_latent_heat_flux",
+            "mean_surface_net_long_wave_radiation_flux",
+            "mean_surface_net_short_wave_radiation_flux",
+            "mean_surface_sensible_heat_flux",
+            "mean_top_downward_short_wave_radiation_flux",
+            "mean_top_net_long_wave_radiation_flux",
+            "mean_top_net_short_wave_radiation_flux",
+            "mean_vertically_integrated_moisture_divergence",
+            "potential_vorticity",
+            "relative_humidity",
+            "sea_ice_cover",
+            "sea_surface_temperature",
+            "slope_of_sub_gridscale_orography",
+            "snow_depth",
+            "soil_type",
+            "specific_humidity",
+            "standard_deviation_of_filtered_subgrid_orography",
+            "standard_deviation_of_orography",
+            "surface_pressure",
+            "temperature",
+            "total_cloud_cover",
+            "total_column_vapor",
+            "total_column_water",
+            "total_column_water_vapour",
+            "total_precipitation_12hr",
+            "total_precipitation_24hr",
+            "total_precipitation_6hr",
+            "type_of_high_vegetation",
+            "type_of_low_vegetation",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "vertical_velocity",
+            "volumetric_soil_water_layer_1",
+            "volumetric_soil_water_layer_2",
+            "volumetric_soil_water_layer_3",
+            "volumetric_soil_water_layer_4",
+            "vorticity",
+            "wind_speed"
+          ],
+          "longitude_convention": "0..360",
+          "longitude_range": [
+            0.0,
+            358.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        },
+        {
+          "name": "local_z500",
+          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "sizes": {
+            "time": 1460,
+            "latitude": 41,
+            "longitude": 81
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "z500"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -79.5,
+            40.5
+          ],
+          "latitude_range": [
+            29.999999999999993,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "fail",
+          "message": "convention mismatch: wb2_era5 uses 0..360, local_z500 uses -180..180. xarray joins inner+exact: combining them now silently drops longitudes (L-001 cause 1). Call normalize_longitude() on both first, then re-check."
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "pass",
+          "message": "subset mode: other longitude n=81 (ref 240), latitude n=41 (ref 121)"
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "pass",
+          "message": "local_z500's longitude values are contained in wb2_era5's within atol=1e-06"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "local_z500's latitude values are contained in wb2_era5's within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "fail",
+          "message": "xarray inner+exact join keeps only 28 of 81 expected longitude values ( wb2_era5 n=240, local_z500 n=81 ) \u2014 silent data loss (L-001 failure mode). allclose may still pass; the join is float-exact. Normalize + de-noise both sides (normalize_longitude) and re-check."
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 41 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "check_grid: wb2_era5_norm  vs  local_z500_norm  (expect=subset)",
+      "ok": true,
+      "summaries": [
+        {
+          "name": "wb2_era5_norm",
+          "source": "gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "time": 93544,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 13
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "time",
+            "longitude"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_dewpoint_temperature",
+            "2m_temperature",
+            "above_ground",
+            "ageostrophic_wind_speed",
+            "angle_of_sub_gridscale_orography",
+            "anisotropy_of_sub_gridscale_orography",
+            "boundary_layer_height",
+            "divergence",
+            "eddy_kinetic_energy",
+            "geopotential",
+            "geopotential_at_surface",
+            "geostrophic_wind_speed",
+            "high_vegetation_cover",
+            "integrated_vapor_transport",
+            "lake_cover",
+            "land_sea_mask",
+            "lapse_rate",
+            "leaf_area_index_high_vegetation",
+            "leaf_area_index_low_vegetation",
+            "low_vegetation_cover",
+            "mean_sea_level_pressure",
+            "mean_surface_latent_heat_flux",
+            "mean_surface_net_long_wave_radiation_flux",
+            "mean_surface_net_short_wave_radiation_flux",
+            "mean_surface_sensible_heat_flux",
+            "mean_top_downward_short_wave_radiation_flux",
+            "mean_top_net_long_wave_radiation_flux",
+            "mean_top_net_short_wave_radiation_flux",
+            "mean_vertically_integrated_moisture_divergence",
+            "potential_vorticity",
+            "relative_humidity",
+            "sea_ice_cover",
+            "sea_surface_temperature",
+            "slope_of_sub_gridscale_orography",
+            "snow_depth",
+            "soil_type",
+            "specific_humidity",
+            "standard_deviation_of_filtered_subgrid_orography",
+            "standard_deviation_of_orography",
+            "surface_pressure",
+            "temperature",
+            "total_cloud_cover",
+            "total_column_vapor",
+            "total_column_water",
+            "total_column_water_vapour",
+            "total_precipitation_12hr",
+            "total_precipitation_24hr",
+            "total_precipitation_6hr",
+            "type_of_high_vegetation",
+            "type_of_low_vegetation",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "vertical_velocity",
+            "volumetric_soil_water_layer_1",
+            "volumetric_soil_water_layer_2",
+            "volumetric_soil_water_layer_3",
+            "volumetric_soil_water_layer_4",
+            "vorticity",
+            "wind_speed"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -180.0,
+            178.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        },
+        {
+          "name": "local_z500_norm",
+          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "sizes": {
+            "time": 1460,
+            "latitude": 41,
+            "longitude": 81
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "time",
+            "longitude"
+          ],
+          "data_vars": [
+            "z500"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -79.5,
+            40.5
+          ],
+          "latitude_range": [
+            29.999999999999993,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (wb2_era5_norm: -180..180, local_z500_norm: -180..180)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "pass",
+          "message": "subset mode: other longitude n=81 (ref 240), latitude n=41 (ref 121)"
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "pass",
+          "message": "local_z500_norm's longitude values are contained in wb2_era5_norm's within atol=1e-06"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "local_z500_norm's latitude values are contained in wb2_era5_norm's within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 81 expected longitude values"
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 41 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "check_grid: wb2_ifs_ens  vs  local_ifs_ens_de (2020-10-15.nc)  (expect=same)",
+      "ok": false,
+      "summaries": [
+        {
+          "name": "wb2_ifs_ens",
+          "source": "gs://weatherbench2/datasets/ifs_ens/2018-2022-240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "time": 3652,
+            "number": 50,
+            "prediction_timedelta": 61,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 3
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "number",
+            "prediction_timedelta",
+            "time"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_temperature",
+            "geopotential",
+            "mean_sea_level_pressure",
+            "relative_humidity",
+            "specific_humidity",
+            "temperature",
+            "total_precipitation",
+            "total_precipitation_24hr",
+            "total_precipitation_6hr",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "wind_speed"
+          ],
+          "longitude_convention": "0..360",
+          "longitude_range": [
+            0.0,
+            358.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": "number",
+          "lead_time": {
+            "name": "prediction_timedelta",
+            "dtype": "int64",
+            "unit": "hours",
+            "size": 61,
+            "first_values": [
+              "0",
+              "6",
+              "12",
+              "18"
+            ]
+          }
+        },
+        {
+          "name": "local_ifs_ens_de (2020-10-15.nc)",
+          "source": "/home/user/research/sibling-project-b/data/inputs/swst/ifs_ens_de/2020-10-15.nc",
+          "sizes": {
+            "lead_hours": 85,
+            "latitude": 35,
+            "longitude": 37
+          },
+          "coords": [
+            "expected_forecast_length",
+            "ingested_forecast_length",
+            "init_time",
+            "spatial_ref",
+            "latitude",
+            "longitude",
+            "valid_time",
+            "lead_hours"
+          ],
+          "data_vars": [
+            "t2m_control",
+            "t2m_mean",
+            "t2m_std",
+            "ws10_control",
+            "ws10_mean",
+            "ws10_std"
+          ],
+          "longitude_convention": "ambiguous",
+          "longitude_range": [
+            6.0,
+            15.0
+          ],
+          "latitude_range": [
+            47.0,
+            55.5
+          ],
+          "ensemble_dim": null,
+          "lead_time": {
+            "name": "lead_hours",
+            "dtype": "int32",
+            "unit": null,
+            "size": 85,
+            "first_values": [
+              "0",
+              "3",
+              "6",
+              "9"
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (wb2_ifs_ens: 0..360, local_ifs_ens_de (2020-10-15.nc): ambiguous)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "fail",
+          "message": "length mismatch: longitude 240 vs 37, latitude 121 vs 35 \u2014 an inner join silently truncates to the smaller grid (L-001 domain truncation)."
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "fail",
+          "message": "longitude values differ beyond atol=1e-06 \u2014 genuinely different grids"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "fail",
+          "message": "latitude values differ beyond atol=1e-06 \u2014 genuinely different grids"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "fail",
+          "message": "xarray inner+exact join keeps only 4 of 240 expected longitude values ( wb2_ifs_ens n=240, local_ifs_ens_de (2020-10-15.nc) n=37 ) \u2014 silent data loss (L-001 failure mode). allclose may still pass; the join is float-exact. Normalize + de-noise both sides (normalize_longitude) and re-check."
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "fail",
+          "message": "xarray inner+exact join keeps only 1 of 121 expected latitude values ( wb2_ifs_ens n=121, local_ifs_ens_de (2020-10-15.nc) n=35 ) \u2014 silent data loss (L-001 failure mode). allclose may still pass; the join is float-exact. Normalize + de-noise both sides (normalize_longitude) and re-check."
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "warn",
+          "message": "only one side has an ensemble dim (wb2_ifs_ens: number, local_ifs_ens_de (2020-10-15.nc): None) \u2014 aggregation/broadcasting must be explicit"
+        },
+        {
+          "name": "lead_time_unit[local_ifs_ens_de (2020-10-15.nc)]",
+          "status": "warn",
+          "message": "lead time 'lead_hours' is int32 without a 'units' attribute \u2014 unit must be confirmed per dataset before conversion (hours for ifs_ens, days for ifs_extended_range)"
+        },
+        {
+          "name": "lead_time_unit",
+          "status": "pass",
+          "message": "lead time: wb2_ifs_ens 'prediction_timedelta' (int64, unit=hours); local_ifs_ens_de (2020-10-15.nc) 'lead_hours' (int32, unit=None)"
+        }
+      ],
+      "notes": [
+        "WB2 ifs_ens: ensemble dim 'number' (n=50), prediction_timedelta int64 with units='hours' -> convert_prediction_timedelta() yields timedelta64[s]. Local IFS ENS DE files store lead_hours (int32, no units attribute) and aggregated members (t2m_control/t2m_mean/t2m_std) \u2014 both representations must be harmonized explicitly before any combined evaluation."
+      ]
+    },
+    {
+      "title": "check_grid: old_forecast  vs  old_climatology  (expect=same)",
+      "ok": false,
+      "summaries": [
+        {
+          "name": "old_forecast",
+          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "sizes": {
+            "time": 730,
+            "prediction_timedelta": 40,
+            "longitude": 37,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "prediction_timedelta",
+            "time"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -12.0,
+            42.0
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": {
+            "name": "prediction_timedelta",
+            "dtype": "timedelta64[s]",
+            "unit": "timedelta64",
+            "size": 40,
+            "first_values": [
+              "21600 seconds",
+              "43200 seconds",
+              "64800 seconds",
+              "86400 seconds"
+            ]
+          }
+        },
+        {
+          "name": "old_climatology",
+          "source": "/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr",
+          "sizes": {
+            "hour": 4,
+            "dayofyear": 366,
+            "longitude": 29,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "dayofyear",
+            "hour",
+            "latitude",
+            "level",
+            "longitude"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "ambiguous",
+          "longitude_range": [
+            0.0,
+            41.99999999999999
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (old_forecast: -180..180, old_climatology: ambiguous)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "fail",
+          "message": "length mismatch: longitude 37 vs 29, latitude 27 vs 27 \u2014 an inner join silently truncates to the smaller grid (L-001 domain truncation)."
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "fail",
+          "message": "longitude values differ beyond atol=1e-06 \u2014 genuinely different grids"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "nominal latitude values equal within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "fail",
+          "message": "xarray inner+exact join keeps only 19 of 37 expected longitude values ( old_forecast n=37, old_climatology n=29 ) \u2014 silent data loss (L-001 failure mode). allclose may still pass; the join is float-exact. Normalize + de-noise both sides (normalize_longitude) and re-check."
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 27 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        },
+        {
+          "name": "region_coverage[old_forecast]",
+          "status": "pass",
+          "message": "covers region lon[-12.5, 42.5] lat[35.0, 75.0]"
+        },
+        {
+          "name": "region_coverage[old_climatology]",
+          "status": "fail",
+          "message": "does NOT cover region lon[-12.5, 42.5] lat[35.0, 75.0]: has lon[0.0, 42.0] lat[36.0, 74.99999999999997] \u2014 domain truncated (L-001 cause 1)"
+        }
+      ],
+      "notes": [
+        "Real xarray subtraction forecast - climatology on one slice keeps **19 of 37 longitudes** (surviving: [0.0, 1.5, 3.0, 4.5, 6.0, 9.0, 12.0, 13.5, 18.0, 19.5, 22.5, 24.0, 27.0, 28.5, 31.5, 34.5, 36.0, 39.0, 40.5]) \u2014 this is the ACC-on-19/37 failure mode of learning L-001, reproduced on the old artifact."
+      ]
+    },
+    {
+      "title": "check_grid: old_forecast_norm  vs  old_climatology_norm  (expect=same)",
+      "ok": false,
+      "summaries": [
+        {
+          "name": "old_forecast_norm",
+          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "sizes": {
+            "time": 730,
+            "prediction_timedelta": 40,
+            "longitude": 37,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "prediction_timedelta",
+            "time",
+            "longitude"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -12.0,
+            42.0
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": {
+            "name": "prediction_timedelta",
+            "dtype": "timedelta64[s]",
+            "unit": "timedelta64",
+            "size": 40,
+            "first_values": [
+              "21600 seconds",
+              "43200 seconds",
+              "64800 seconds",
+              "86400 seconds"
+            ]
+          }
+        },
+        {
+          "name": "old_climatology_norm",
+          "source": "/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr",
+          "sizes": {
+            "hour": 4,
+            "dayofyear": 366,
+            "longitude": 29,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "dayofyear",
+            "hour",
+            "latitude",
+            "level",
+            "longitude"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "ambiguous",
+          "longitude_range": [
+            0.0,
+            42.0
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (old_forecast_norm: -180..180, old_climatology_norm: ambiguous)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "fail",
+          "message": "length mismatch: longitude 37 vs 29, latitude 27 vs 27 \u2014 an inner join silently truncates to the smaller grid (L-001 domain truncation)."
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "fail",
+          "message": "longitude values differ beyond atol=1e-06 \u2014 genuinely different grids"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "nominal latitude values equal within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "fail",
+          "message": "xarray inner+exact join keeps only 29 of 37 expected longitude values ( old_forecast_norm n=37, old_climatology_norm n=29 ) \u2014 silent data loss (L-001 failure mode). allclose may still pass; the join is float-exact. Normalize + de-noise both sides (normalize_longitude) and re-check."
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 27 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        },
+        {
+          "name": "region_coverage[old_forecast_norm]",
+          "status": "pass",
+          "message": "covers region lon[-12.5, 42.5] lat[35.0, 75.0]"
+        },
+        {
+          "name": "region_coverage[old_climatology_norm]",
+          "status": "fail",
+          "message": "does NOT cover region lon[-12.5, 42.5] lat[35.0, 75.0]: has lon[0.0, 42.0] lat[36.0, 74.99999999999997] \u2014 domain truncated (L-001 cause 1)"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "check_grid: old_forecast  vs  old_observations  (expect=same)",
+      "ok": true,
+      "summaries": [
+        {
+          "name": "old_forecast",
+          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "sizes": {
+            "time": 730,
+            "prediction_timedelta": 40,
+            "longitude": 37,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "prediction_timedelta",
+            "time"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -12.0,
+            42.0
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": {
+            "name": "prediction_timedelta",
+            "dtype": "timedelta64[s]",
+            "unit": "timedelta64",
+            "size": 40,
+            "first_values": [
+              "21600 seconds",
+              "43200 seconds",
+              "64800 seconds",
+              "86400 seconds"
+            ]
+          }
+        },
+        {
+          "name": "old_observations",
+          "source": "/home/user/research/sibling-project-a/data/downloads/observations/europe_2022-01-01_2022-12-31/data.zarr",
+          "sizes": {
+            "time": 1500,
+            "longitude": 37,
+            "latitude": 27,
+            "level": 1
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "2m_temperature",
+            "geopotential"
+          ],
+          "longitude_convention": "-180..180",
+          "longitude_range": [
+            -12.0,
+            42.0
+          ],
+          "latitude_range": [
+            36.0,
+            74.99999999999997
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (old_forecast: -180..180, old_observations: -180..180)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "pass",
+          "message": "longitude n=37, latitude n=27 on both sides"
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "pass",
+          "message": "nominal longitude values equal within atol=1e-06"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "nominal latitude values equal within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 37 expected longitude values"
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 27 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        },
+        {
+          "name": "region_coverage[old_forecast]",
+          "status": "pass",
+          "message": "covers region lon[-12.5, 42.5] lat[35.0, 75.0]"
+        },
+        {
+          "name": "region_coverage[old_observations]",
+          "status": "pass",
+          "message": "covers region lon[-12.5, 42.5] lat[35.0, 75.0]"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "title": "check_grid: wb2_era5  vs  wb2_climatology  (expect=same)",
+      "ok": true,
+      "summaries": [
+        {
+          "name": "wb2_era5",
+          "source": "gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "time": 93544,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 13
+          },
+          "coords": [
+            "latitude",
+            "level",
+            "longitude",
+            "time"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_dewpoint_temperature",
+            "2m_temperature",
+            "above_ground",
+            "ageostrophic_wind_speed",
+            "angle_of_sub_gridscale_orography",
+            "anisotropy_of_sub_gridscale_orography",
+            "boundary_layer_height",
+            "divergence",
+            "eddy_kinetic_energy",
+            "geopotential",
+            "geopotential_at_surface",
+            "geostrophic_wind_speed",
+            "high_vegetation_cover",
+            "integrated_vapor_transport",
+            "lake_cover",
+            "land_sea_mask",
+            "lapse_rate",
+            "leaf_area_index_high_vegetation",
+            "leaf_area_index_low_vegetation",
+            "low_vegetation_cover",
+            "mean_sea_level_pressure",
+            "mean_surface_latent_heat_flux",
+            "mean_surface_net_long_wave_radiation_flux",
+            "mean_surface_net_short_wave_radiation_flux",
+            "mean_surface_sensible_heat_flux",
+            "mean_top_downward_short_wave_radiation_flux",
+            "mean_top_net_long_wave_radiation_flux",
+            "mean_top_net_short_wave_radiation_flux",
+            "mean_vertically_integrated_moisture_divergence",
+            "potential_vorticity",
+            "relative_humidity",
+            "sea_ice_cover",
+            "sea_surface_temperature",
+            "slope_of_sub_gridscale_orography",
+            "snow_depth",
+            "soil_type",
+            "specific_humidity",
+            "standard_deviation_of_filtered_subgrid_orography",
+            "standard_deviation_of_orography",
+            "surface_pressure",
+            "temperature",
+            "total_cloud_cover",
+            "total_column_vapor",
+            "total_column_water",
+            "total_column_water_vapour",
+            "total_precipitation_12hr",
+            "total_precipitation_24hr",
+            "total_precipitation_6hr",
+            "type_of_high_vegetation",
+            "type_of_low_vegetation",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "vertical_velocity",
+            "volumetric_soil_water_layer_1",
+            "volumetric_soil_water_layer_2",
+            "volumetric_soil_water_layer_3",
+            "volumetric_soil_water_layer_4",
+            "vorticity",
+            "wind_speed"
+          ],
+          "longitude_convention": "0..360",
+          "longitude_range": [
+            0.0,
+            358.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        },
+        {
+          "name": "wb2_climatology",
+          "source": "gs://weatherbench2/datasets/era5-hourly-climatology/1990-2019_6h_240x121_equiangular_with_poles_conservative.zarr",
+          "sizes": {
+            "hour": 4,
+            "dayofyear": 366,
+            "longitude": 240,
+            "latitude": 121,
+            "level": 13
+          },
+          "coords": [
+            "dayofyear",
+            "hour",
+            "latitude",
+            "level",
+            "longitude"
+          ],
+          "data_vars": [
+            "10m_u_component_of_wind",
+            "10m_v_component_of_wind",
+            "10m_wind_speed",
+            "2m_dewpoint_temperature",
+            "2m_temperature",
+            "above_ground",
+            "ageostrophic_wind_speed",
+            "boundary_layer_height",
+            "divergence",
+            "eddy_kinetic_energy",
+            "geopotential",
+            "geostrophic_wind_speed",
+            "integrated_vapor_transport",
+            "lapse_rate",
+            "leaf_area_index_high_vegetation",
+            "leaf_area_index_low_vegetation",
+            "mean_sea_level_pressure",
+            "mean_surface_latent_heat_flux",
+            "mean_surface_net_long_wave_radiation_flux",
+            "mean_surface_net_short_wave_radiation_flux",
+            "mean_surface_sensible_heat_flux",
+            "mean_top_downward_short_wave_radiation_flux",
+            "mean_top_net_long_wave_radiation_flux",
+            "mean_top_net_short_wave_radiation_flux",
+            "mean_vertically_integrated_moisture_divergence",
+            "potential_vorticity",
+            "relative_humidity",
+            "sea_ice_cover",
+            "sea_surface_temperature",
+            "snow_depth",
+            "specific_humidity",
+            "surface_pressure",
+            "temperature",
+            "total_cloud_cover",
+            "total_column_vapor",
+            "total_column_water",
+            "total_column_water_vapour",
+            "total_precipitation_12hr",
+            "total_precipitation_24hr",
+            "total_precipitation_24hr_seeps_dry_fraction",
+            "total_precipitation_24hr_seeps_threshold",
+            "total_precipitation_6hr",
+            "total_precipitation_6hr_seeps_dry_fraction",
+            "total_precipitation_6hr_seeps_threshold",
+            "u_component_of_wind",
+            "v_component_of_wind",
+            "vertical_velocity",
+            "volumetric_soil_water_layer_1",
+            "volumetric_soil_water_layer_2",
+            "volumetric_soil_water_layer_3",
+            "volumetric_soil_water_layer_4",
+            "vorticity",
+            "wind_speed"
+          ],
+          "longitude_convention": "0..360",
+          "longitude_range": [
+            0.0,
+            358.5
+          ],
+          "latitude_range": [
+            -90.0,
+            90.0
+          ],
+          "ensemble_dim": null,
+          "lead_time": null
+        }
+      ],
+      "checks": [
+        {
+          "name": "coord_presence",
+          "status": "pass",
+          "message": "both datasets have longitude and latitude"
+        },
+        {
+          "name": "longitude_convention",
+          "status": "pass",
+          "message": "conventions compatible (wb2_era5: 0..360, wb2_climatology: 0..360)"
+        },
+        {
+          "name": "coordinate_lengths",
+          "status": "pass",
+          "message": "longitude n=240, latitude n=121 on both sides"
+        },
+        {
+          "name": "allclose[longitude]",
+          "status": "pass",
+          "message": "nominal longitude values equal within atol=1e-06"
+        },
+        {
+          "name": "allclose[latitude]",
+          "status": "pass",
+          "message": "nominal latitude values equal within atol=1e-06"
+        },
+        {
+          "name": "exact_join[longitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 240 expected longitude values"
+        },
+        {
+          "name": "exact_join[latitude]",
+          "status": "pass",
+          "message": "xarray inner join keeps all 121 expected latitude values"
+        },
+        {
+          "name": "ensemble_dimension",
+          "status": "pass",
+          "message": "neither dataset has an ensemble dim"
+        }
+      ],
+      "notes": []
+    }
+  ]
+}

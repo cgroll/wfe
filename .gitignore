@@ -8,6 +8,7 @@ __pycache__/
 .eggs/
 dist/
 build/
+.pytest_cache/
 
 # Environments
 .venv/
@@ -17,8 +18,15 @@ env/
 # Data (managed by DVC, not git)
 data/downloads/*
 data/processed/*
+data/raw/*
+data/cloud/*
 !data/downloads/.gitkeep
 !data/processed/.gitkeep
+!data/raw/.gitkeep
+!data/cloud/.gitkeep
+
+# pytest basetemp kept inside the project (guardrail: writes only inside)
+.pytest-tmp/
 
 # Secrets
 .env
@@ -36,3 +44,7 @@ book/markdown/learnings/
 # video briefings (generated)
 video/*/output/
 video/*/deck-scenes.js
+
+# Experiment outputs: reports (md/json) stay trackable, regenerable NetCDF
+# dumps are not (T-003 EXP-003 calibration evidence)
+experiments/*/output/*.nc

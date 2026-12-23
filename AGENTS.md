@@ -85,5 +85,8 @@ chat with the user is German.
 
 ## End of every session
 
-Update `PROJECT.md`; add learnings and decision records; check that the cockpit
-and `pm/transfer.md` are current; report what was actually run.
+Chief Architect: update `PROJECT.md`; check that the cockpit and
+`pm/transfer.md` are current; report what was actually run.
+Archivist (only when invoked): add learnings. Implementer/reviewer never edit
+`PROJECT.md`, `pm/`, or `learnings/` — they report to the Chief Architect,
+who judges and delegates recording.

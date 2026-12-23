@@ -1,27 +1,270 @@
 stages:
-  download_example:
-    cmd: uv run python pipeline/01_download_example.py
+  # T-002: demo download stage — wires the data catalog into the stage pattern
+  # (ADR-003). The "download" is a deterministic synthetic Zarr stand-in (no
+  # network); the real WB2 subset download is T-003. The stage computes the
+  # store fingerprint and updates data/catalog.yaml only when it changed.
+  # persist: true — DVC must never delete the data before the stage's
+  # skip-if-fingerprint-matches check can run (deviation from the ADR-003
+  # sketch; documented in book/markdown/data-catalog-explained.md).
+  download_catalog_demo:
+    cmd: uv run python pipeline/01_download_catalog_demo.py
     deps:
-      - pipeline/01_download_example.py
+      - pipeline/01_download_catalog_demo.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
     outs:
-      - data/downloads/example_data.parquet:
+      - data/raw/demo_synthetic_t2m.zarr:
+          cache: false
           persist: true
 
-  process_example:
+  # T-001: one checked data access path + grid consistency checks.
+  # Produces the check report for one WB2 dataset and one local holding and
+  # reproduces the L-001 failure mode (ACC on 19/37 longitudes) on the old
+  # sibling-project-a climatology artifact — flagged loudly, not silently.
+  check_data_access:
+    cmd: uv run python pipeline/01_check_data_access.py
+    deps:
+      - pipeline/01_check_data_access.py
+      - wfe/data_access.py
+      - wfe/paths.py
+    outs:
+      - output/reports/grid_check_report.md:
+          persist: true
+          cache: false
+      - output/reports/grid_check_report.json:
+          persist: true
+          cache: false
+
+  # Book notebook showing the grid checks in action (jupytext, executed by DVC).
+  show_grid_checks:
     cmd: >-
       MPLBACKEND=Agg uv run jupytext --to notebook --execute
       --set-kernel python3
-      --output book/notebooks/02_analyse_example.ipynb
-      pipeline/02_analyse_example.py &&
+      --output book/notebooks/02_grid_checks.ipynb
+      pipeline/02_show_grid_checks.py &&
       uv run python pipeline/_strip_jupytext_metadata.py
-      book/notebooks/02_analyse_example.ipynb
+      book/notebooks/02_grid_checks.ipynb
     deps:
-      - pipeline/02_analyse_example.py
-      - data/downloads/example_data.parquet
+      - pipeline/02_show_grid_checks.py
+      - wfe/data_access.py
+      - wfe/paths.py
+      - output/reports/grid_check_report.json
     outs:
-      - book/notebooks/02_analyse_example.ipynb:
+      - book/notebooks/02_grid_checks.ipynb:
           cache: false
-      - output/images/02_daily_average.png:
+      - output/images/02_l001_longitude_join_loss.png:
           cache: false
-      - output/images/02_category_dist.png:
+
+  # T-003: WB2 replication — download the needed subsets via partial Zarr
+  # reads (ADR-003 download stage; skip-if-fingerprint-matches inside the
+  # script, --force re-triggers). Data outs are cache: false + persist: true
+  # (DVC must not delete them before the skip-check; see T-002 deviation
+  # note). The script updates data/catalog.yaml only when a fingerprint
+  # changed, which re-triggers the downstream stages (ADR-003).
+  download_wb2_subset:
+    cmd: uv run python pipeline/01_download_wb2_subset.py
+    deps:
+      - pipeline/01_download_wb2_subset.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - wfe/data_access.py
+      - data/catalog.yaml
+    outs:
+      - data/raw/wb2_ifs_ens_t2m_2022.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_era5_t2m_2022.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_ref_ens_mean_vs_era5_240x121_2022.nc:
+          cache: false
+          persist: true
+
+  # T-003: evaluation stage — grid assertions BEFORE any metric (L-001),
+  # then RMSE per lead time (WB2 semantics) vs the published reference.
+  # Deps on the catalog (change detection) + the data paths (ADR-003 pattern;
+  # also wires the stage order download -> evaluate).
+  evaluate_wb2_replication:
+    cmd: uv run python pipeline/01_evaluate_wb2_replication.py
+    deps:
+      - pipeline/01_evaluate_wb2_replication.py
+      - wfe/data_access.py
+      - wfe/regions.py
+      - wfe/wb2_metrics.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+      - data/raw/wb2_ifs_ens_t2m_2022.zarr
+      - data/raw/wb2_era5_t2m_2022.zarr
+      - data/raw/wb2_ref_ens_mean_vs_era5_240x121_2022.nc
+    outs:
+      - data/processed/wb2_ifs_ens_t2m_2022_per_init_mse.nc:
+          cache: false
+          persist: true
+      - data/processed/wb2_ifs_ens_t2m_2022_rmse_vs_reference.nc:
+          cache: false
+          persist: true
+      - output/reports/wb2_replication_report.md:
+          cache: false
+          persist: true
+      - output/reports/wb2_replication_grid_checks.md:
+          cache: false
+          persist: true
+
+  # T-003: comparison notebook (jupytext, executed by DVC into the book).
+  wb2_replication_comparison:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_wb2_replication.ipynb
+      pipeline/02_wb2_replication_comparison.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_wb2_replication.ipynb
+    deps:
+      - pipeline/02_wb2_replication_comparison.py
+      - wfe/paths.py
+      - wfe/regions.py
+      - data/processed/wb2_ifs_ens_t2m_2022_rmse_vs_reference.nc
+      - data/processed/wb2_ifs_ens_t2m_2022_per_init_mse.nc
+      - output/reports/wb2_replication_report.md
+    outs:
+      - book/notebooks/02_wb2_replication.ipynb:
+          cache: false
+      - output/images/02_wb2_rmse_curve_comparison.png:
+          cache: false
+      - output/images/02_wb2_rmse_deviation.png:
+          cache: false
+      - output/images/02_wb2_init_range_sensitivity.png:
+          cache: false
+
+  # T-004: Brier use case (D-001) — download the member-level IFS ENS subset
+  # (50 members, europe box, chosen 2022 init subset), ERA5 truth and the ERA5
+  # 1991-2020 climatology subset via partial Zarr reads (ADR-003). PRE-FLIGHT
+  # BUDGET GUARD (strict rule, user 2026-12-23): the script plans the EXACT
+  # transfer from remote chunk listings (metadata only) and aborts loudly
+  # (BudgetExceededError) before any data bytes when the total exceeds
+  # --max-gb (default 10 GB) — stop and report, no workaround. Data outs are
+  # cache: false + persist: true (skip-check pattern, see T-002 note).
+  download_t004_subsets:
+    cmd: uv run python pipeline/01_download_t004_subsets.py
+    deps:
+      - pipeline/01_download_t004_subsets.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - wfe/data_access.py
+      - wfe/regions.py
+      - wfe/transfer_plan.py
+      - data/catalog.yaml
+    outs:
+      - data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr:
+          cache: false
+          persist: true
+
+  # T-004: own p10 quantile climatology of T2M from the ERA5 climatology
+  # subset (D-001; the public WB2 climatology is means only). Registers the
+  # result as the catalog artifact era5_t2m_p10_climatology_europe_1991_2020
+  # (deterministic bytes -> stable fingerprint -> save-only-on-change).
+  compute_p10_climatology:
+    cmd: uv run python pipeline/01_compute_p10_climatology.py
+    deps:
+      - pipeline/01_compute_p10_climatology.py
+      - wfe/climatology.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - wfe/data_access.py
+      - data/catalog.yaml
+      - data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+    outs:
+      - data/processed/era5_t2m_p10_climatology_europe_1991_2020.zarr:
+          cache: false
+          persist: true
+
+  # T-004: event definition (D-001) — threshold fields per init x lead x grid
+  # point for both variants (p10 quantile lookup at valid times + absolute
+  # frost 273.15 K). Grid assertions (assert_grid) BEFORE any threshold is
+  # built (L-001 rule).
+  define_t004_events:
+    cmd: uv run python pipeline/01_define_t004_events.py
+    deps:
+      - pipeline/01_define_t004_events.py
+      - wfe/climatology.py
+      - wfe/data_access.py
+      - wfe/regions.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+      - data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+      - data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      - data/processed/era5_t2m_p10_climatology_europe_1991_2020.zarr
+    outs:
+      - data/processed/t004_event_thresholds_europe_2022m01.nc:
+          cache: false
+          persist: true
+
+  # T-004: evaluation — grid assertions BEFORE any metric (L-001), then Brier
+  # score per lead time (member fraction vs ERA5 occurrence, spatial
+  # latitude-weighted mean per init, mean over inits) + reliability bins per
+  # lead-time group, for both event variants; report incl. the written
+  # event-definition comparison.
+  evaluate_t004_brier:
+    cmd: uv run python pipeline/01_evaluate_t004_brier.py
+    deps:
+      - pipeline/01_evaluate_t004_brier.py
+      - wfe/probabilistic_metrics.py
+      - wfe/data_access.py
+      - wfe/regions.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+      - data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+      - data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr
+      - data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+      - data/processed/t004_event_thresholds_europe_2022m01.nc
+    outs:
+      - data/processed/t004_brier_per_lead.nc:
+          cache: false
+          persist: true
+      - data/processed/t004_reliability_bins.nc:
+          cache: false
+          persist: true
+      - output/reports/t004_grid_checks.md:
+          cache: false
+          persist: true
+      - output/reports/t004_brier_report.md:
+          cache: false
+          persist: true
+
+  # T-004: analysis notebook (jupytext, executed by DVC into the book) —
+  # Brier curves, reliability diagrams per lead-time group, threshold /
+  # event-frequency maps for both event variants.
+  t004_brier_notebook:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_brier_event_definition.ipynb
+      pipeline/02_brier_event_definition.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_brier_event_definition.ipynb
+    deps:
+      - pipeline/02_brier_event_definition.py
+      - wfe/paths.py
+      - data/processed/t004_brier_per_lead.nc
+      - data/processed/t004_reliability_bins.nc
+      - data/processed/t004_event_thresholds_europe_2022m01.nc
+      - output/reports/t004_brier_report.md
+    outs:
+      - book/notebooks/02_brier_event_definition.ipynb:
+          cache: false
+      - output/images/02_t004_brier_per_lead.png:
+          cache: false
+      - output/images/02_t004_reliability_diagrams.png:
+          cache: false
+      - output/images/02_t004_threshold_maps.png:
           cache: false

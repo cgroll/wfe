@@ -1,0 +1,121 @@
+{
+  "fingerprint_regions": [
+    "global",
+    "global_land",
+    "tropics",
+    "tropics_land",
+    "northern-hemisphere",
+    "northern-hemisphere_land",
+    "southern-hemisphere",
+    "southern-hemisphere_land",
+    "europe",
+    "europe_land",
+    "north-america",
+    "north-america_land",
+    "arctic",
+    "arctic_land"
+  ],
+  "n_inits": 730,
+  "n_fully_available_inits": 720,
+  "unavailable_pairs": 100,
+  "score_definition": "max over leads x fingerprint regions of |sqrt(mean MSE over range) - ref RMSE| / ref RMSE; strict ranges with unavailable pairs score inf",
+  "best_ranges": [
+    {
+      "init_start": "2022-01-01T00:00:00.000000000",
+      "init_end": "2022-12-15T12:00:00.000000000",
+      "n_inits": 698,
+      "max_rel_dev_rmse": 1.644865336150311e-14
+    },
+    {
+      "init_start": "2022-01-01T12:00:00.000000000",
+      "init_end": "2022-12-15T12:00:00.000000000",
+      "n_inits": 697,
+      "max_rel_dev_rmse": 0.0019777684541273963
+    },
+    {
+      "init_start": "2022-01-01T00:00:00.000000000",
+      "init_end": "2022-12-15T00:00:00.000000000",
+      "n_inits": 697,
+      "max_rel_dev_rmse": 0.002848193643015208
+    },
+    {
+      "init_start": "2022-01-01T12:00:00.000000000",
+      "init_end": "2022-12-15T00:00:00.000000000",
+      "n_inits": 696,
+      "max_rel_dev_rmse": 0.0028864303151829975
+    },
+    {
+      "init_start": "2022-01-01T12:00:00.000000000",
+      "init_end": "2022-12-16T00:00:00.000000000",
+      "n_inits": 698,
+      "max_rel_dev_rmse": 0.0029420927021625715
+    },
+    {
+      "init_start": "2022-01-01T00:00:00.000000000",
+      "init_end": "2022-12-16T00:00:00.000000000",
+      "n_inits": 699,
+      "max_rel_dev_rmse": 0.003230878482608759
+    },
+    {
+      "init_start": "2022-01-02T00:00:00.000000000",
+      "init_end": "2022-12-15T12:00:00.000000000",
+      "n_inits": 696,
+      "max_rel_dev_rmse": 0.0036027755295907423
+    },
+    {
+      "init_start": "2022-01-02T00:00:00.000000000",
+      "init_end": "2022-12-16T00:00:00.000000000",
+      "n_inits": 697,
+      "max_rel_dev_rmse": 0.0037310011775564546
+    },
+    {
+      "init_start": "2022-01-02T00:00:00.000000000",
+      "init_end": "2022-12-15T00:00:00.000000000",
+      "n_inits": 695,
+      "max_rel_dev_rmse": 0.0038343526515784232
+    },
+    {
+      "init_start": "2022-01-01T12:00:00.000000000",
+      "init_end": "2022-12-16T12:00:00.000000000",
+      "n_inits": 699,
+      "max_rel_dev_rmse": 0.0038480099401130485
+    },
+    {
+      "init_start": "2022-01-02T00:00:00.000000000",
+      "init_end": "2022-12-16T12:00:00.000000000",
+      "n_inits": 698,
+      "max_rel_dev_rmse": 0.0038924356385938406
+    },
+    {
+      "init_start": "2022-01-02T00:00:00.000000000",
+      "init_end": "2022-12-17T00:00:00.000000000",
+      "n_inits": 699,
+      "max_rel_dev_rmse": 0.004047320295727533
+    },
+    {
+      "init_start": "2022-01-01T00:00:00.000000000",
+      "init_end": "2022-12-16T12:00:00.000000000",
+      "n_inits": 700,
+      "max_rel_dev_rmse": 0.004123081320422753
+    },
+    {
+      "init_start": "2022-01-01T12:00:00.000000000",
+      "init_end": "2022-12-17T00:00:00.000000000",
+      "n_inits": 700,
+      "max_rel_dev_rmse": 0.004207497389927945
+    },
+    {
+      "init_start": "2022-01-01T00:00:00.000000000",
+      "init_end": "2022-12-14T12:00:00.000000000",
+      "n_inits": 696,
+      "max_rel_dev_rmse": 0.004212647583089549
+    }
+  ],
+  "candidate_scores_max_rel_dev_rmse": {
+    "all_730_strict": Infinity,
+    "all_730_lenient_per_lead": 0.03330736987895255,
+    "first_720_fully_available_strict": 0.030675705539641947,
+    "00utc_only_lenient": 0.1830554046802141
+  },
+  "elapsed_s": 136.2640221118927
+}

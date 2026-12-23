@@ -68,13 +68,39 @@ but **none** of the 377 benchmark files covers Extended Range. Evaluating
 there means computing ourselves — and paying special attention to the
 `prediction_timedelta` **unit** (days, not hours).
 
+## Replication status (T-003, 2026-12-23): IFS ENS T2M 2022 reproduced at float-noise level
+
+Our own pipeline (`make run`: `download_wb2_subset` → `evaluate_wb2_replication`
+→ notebook) reproduces the published reference curve
+`ens_mean_vs_era5_240x121_2022.nc` for IFS ENS ensemble-mean T2M 2022 with
+**max relative deviation 1.6e-14 over all 34 regions × 61 lead times** — float
+noise. Grid assertions ran before any metric (L-001 rule) and passed
+(`output/reports/wb2_replication_grid_checks.md`); full numeric tables and
+explanations: `output/reports/wb2_replication_report.md`; analysis notebook:
+[WB2 replication](../notebooks/02_wb2_replication.ipynb).
+
+The published reference embeds protocol choices that are **not documented in
+the public WB2 repo**; we calibrated them empirically against the reference
+curves themselves (experiments/EXP-003-wb2-protocol-calibration/, evidence in
+`output/` there):
+
+| protocol choice | calibrated value | match quality |
+|---|---|---|
+| init-time set averaged | 2022-01-01 00:00 .. 2022-12-15 12:00 (698 of 730 inits; exhaustive scan over all contiguous ranges, next-best ~2e-3) | 1.6e-14 |
+| region boxes | 12 from public `scripts/evaluate.py`; 5 (`northern-africa`, `southern-africa`, `south-america`, `west-asia`, `south-east-asia`) identified by exhaustive box search — not public anywhere in the repo history | ~4–8e-16 per box, unique candidate |
+| `_land` mask semantics | boolean `land_sea_mask > 0` (the public script's fractional default deviates ~10–20%) | ~1e-15 |
+| ensemble mean | WB2-published `_mean.zarr` store (verified bit-exact vs the 50-member mean; computing it ourselves would need ~258 GB transfer vs the 1–10 GB ticket envelope) | bit-exact spot check |
+| RMSE aggregation | spatial latitude-weighted mean of squared error per init → mean over inits → **sqrt after** (published `rmse.* == sqrt(mse.*)` exactly) | verified on the reference file |
+
+Data: partial Zarr reads only (~3.4 GB total: IFS ENS ens-mean T2M 2022 subset,
+ERA5 T2M 2022 + buffer + land-sea mask, reference NetCDF), fingerprinted in
+`data/catalog.yaml` (ADR-002/003); DVC tracks the catalog, not the data.
+
 ## Open points
 
-- [ ] Pick the reference file for the first use case (proposal:
-      `ens_mean_vs_era5_240x121_2022.nc` for IFS ENS; a own Germany bounding
-      box is **not** directly comparable to the WB2 region `europe` — align
-      region definitions!)
-- [ ] Adopt WB2 region definitions (`weatherbench2.regions`) as the common
-      basis instead of own bounding boxes
+- [x] Pick the reference file for the first use case (`ens_mean_vs_era5_240x121_2022.nc` for IFS ENS — done in T-003)
+- [x] Adopt WB2 region definitions (`weatherbench2.regions` semantics + `scripts/evaluate.py` boxes) as the common basis — done in T-003 (`wfe/regions.py`); 5 non-public boxes and the `_land` mask semantics calibrated empirically (see above)
 - [ ] Fix the open longitude bug in `sibling-project-a` (separate task) so
       its Pangu-2022 comparison is clean again
+- [ ] Event-definition decision (absolute vs. climatological quantile) → first
+      Brier use case with reliability diagrams (T-004)

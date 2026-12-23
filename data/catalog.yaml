@@ -1,0 +1,141 @@
+# data/catalog.yaml — Git-tracked data catalog (ADR-002 / ADR-003, schema v1).
+# Single source of truth for "what data do we have": logical name -> repo-relative
+# path -> SHA256 fingerprint. DVC stages depend on THIS file, never on the data
+# (cache: false); a changed fingerprint re-triggers downstream stages.
+#
+# Per-dataset fields:
+#   description      free text
+#   source           origin (gs://weatherbench2/..., synthetic://, local path)
+#   local_path       repo-relative path of the local data (file or Zarr store)
+#   cloud_path       optional cloud copy location. Unset = mirror of local_path
+#                    under the catalog_sync.py --cloud-root stand-in (default
+#                    data/cloud/). gs:// values are documented but NOT synced in
+#                    T-002 (real cloud uploads need user approval).
+#   sha256           file SHA256, or — for directories/Zarr stores — the manifest
+#                    fingerprint: SHA256 over the sorted "<relpath>  <file-sha256>"
+#                    lines of ALL files in the tree (chunks + metadata)
+#   hash_method      "file" | "directory" — how sha256 was computed
+#   size_bytes       file size, or sum of all file sizes for directories
+#   downloaded       ISO date the fingerprint was last computed (null = never)
+#   download_script  stage script that (re)produces the local data
+#   variants         optional named subsets (own local_path/sha256/parent)
+#
+# This header is rewritten by wfe/catalog.py on every save. Edit entries via the
+# helpers (register_dataset / refresh_checksum) or by hand; keep field names stable.
+schema_version: 1
+datasets:
+  demo_synthetic_t2m:
+    description: 'DEMO (T-002): deterministic synthetic T2M Zarr store; stand-in for
+      the WB2 IFS ENS T2M 2022 subset (real download = T-003)'
+    source: synthetic://pipeline/01_download_catalog_demo.py
+    local_path: data/raw/demo_synthetic_t2m.zarr
+    sha256: 207d497102be6887e063e8dea00f0ea86158e3e50d9d708368f67e6ef10a7985
+    hash_method: directory
+    size_bytes: 4969
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_catalog_demo.py
+  wb2_ifs_ens_t2m_2022:
+    description: 'IFS ENS T2M forecasts 2022, WB2 240x121 grid, ensemble mean (WB2-published
+      _mean.zarr store; verified bit-exact vs the 50-member mean on 2026-12-23). Subset:
+      2m_temperature, init times 2022-01-01..2022-12-31 (730 inits, 00+12 UTC), all
+      61 lead times (0..360 h). Partial Zarr read — the full store is never mirrored.
+      Fills the T-002 placeholder; source changed from the member store to the mean
+      store because computing the mean from 50 members would need ~258 GB transfer
+      (ticket envelope: 1-10 GB).'
+    source: gs://weatherbench2/datasets/ifs_ens/2018-2022-240x121_equiangular_with_poles_conservative_mean.zarr
+    local_path: data/raw/wb2_ifs_ens_t2m_2022.zarr
+    sha256: 81a8df920741b174e34a629e4a283162ed11c22a1fbdcedfebe09a76512b758d
+    hash_method: directory
+    size_bytes: 3323821586
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_wb2_subset.py
+  wb2_ref_ens_mean_vs_era5_240x121_2022:
+    description: Published WB2 reference result for IFS ENS ensemble mean vs ERA5,
+      240x121 grid, year 2022 (NetCDF-3 classic; 34 regions x 61 lead times; rmse.*
+      == sqrt(mse.*) verified). The yardstick for the T-003 replication.
+    source: gs://weatherbench2/benchmark_results/ens_mean_vs_era5_240x121_2022.nc
+    local_path: data/raw/wb2_ref_ens_mean_vs_era5_240x121_2022.nc
+    sha256: f6d13256be0bbeb5c6c79538db2d76684c312a6bb0a6e44effbe96af8e5e39d6
+    hash_method: file
+    size_bytes: 2181840
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_wb2_subset.py
+  wb2_era5_t2m_2022:
+    description: 'ERA5 truth for the WB2 IFS ENS T2M 2022 replication: 2m_temperature
+      6-hourly 2022-01-01 00:00 .. store end (2023-01-10 18:00; covers valid_time
+      = init + lead where available) plus the static land_sea_mask needed for the
+      WB2 ''_land'' regions. Same 240x121 grid as the forecast subset. Partial Zarr
+      read.'
+    source: gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_era5_t2m_2022.zarr
+    sha256: 0e2174a8b6017c58536f17f71628367ca1303ba5b50b1e215c9e80ea4a02cf12
+    hash_method: directory
+    size_bytes: 115152795
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_wb2_subset.py
+  wb2_ifs_ens_t2m_members_europe_2022m01:
+    description: 'IFS ENS T2M member-level forecasts (50 members), WB2 240x121 grid,
+      europe box subset (27 lat x 37 lon = 999 points, lon normalized to -180..180).
+      Subset: 2m_temperature, daily 00 UTC inits 2022-01-01..2022-01-20 (20 inits),
+      all 61 lead times (0..360 h), all 50 members. Partial Zarr read from the MEMBER
+      store (not the ens-mean store). TRADE-OFF (recorded per ticket): reduced from
+      the ticket proposal of 31 inits (full January 2022; 10.667 GB total with the
+      mandatory climatology subset -> over the ~10 GB envelope) to 20 inits by Chief
+      Architect decision 2026-12-23 (Option A, ~8.08 GB total, within envelope); cost
+      = 20 vs 31 inits of temporal coverage, reliability statistics pool 20 inits
+      x 61 leads x 999 grid points. Measured chunk geometry 2026-12-23: the store
+      chunks globally in space ([1,50,8,240,121]), so the europe selection still transfers
+      whole global chunks (~235 MB per init); the region scope reduces local storage
+      and the evaluation domain, not transfer. Transfer is planned exactly pre-flight
+      (wfe/transfer_plan.py) against the ~10 GB total budget (strict rule, user 2026-12-23).'
+    source: gs://weatherbench2/datasets/ifs_ens/2018-2022-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr
+    sha256: 2435eef38dc85426a9e89ef9a0d3b5327aedffa7aa45cd67a0496c2a6b903741
+    hash_method: directory
+    size_bytes: 167121139
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_t004_subsets.py
+  wb2_era5_t2m_europe_2022m01_truth:
+    description: 'ERA5 T2M truth for the T-004 Brier evaluation: 6-hourly 2m_temperature
+      over the valid-time range of the member subset (2022-01-01 00:00 .. 2022-02-04
+      00:00 = first init .. last init 2022-01-20 + 360 h), WB2 europe box (999 points),
+      same grid as the forecast subset. Partial Zarr read; global spatial chunks ([8,240,121])
+      mean the box does not reduce transfer (~11 MB). Longitudes normalized to -180..180;
+      latitude_weights attached (full-grid weights sliced to the box).'
+    source: gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr
+    sha256: ba3d65881ef9e0c6ada05caa25e3e09b70aba5a03e9635ed50653dc5eb3af247
+    hash_method: directory
+    size_bytes: 387067
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_t004_subsets.py
+  wb2_era5_t2m_europe_clim_1991_2020:
+    description: 'ERA5 T2M climatology subset for the own p10 quantile climatology
+      (decision D-001; the public WB2 climatology is means only): 6-hourly 2m_temperature
+      1991-01-01 00:00..2020-12-31 18:00 (43,832 steps, WMO 1991-2020 window), WB2
+      europe box (999 points). Partial Zarr read; measured transfer 3.36 GB (5,479
+      global chunks of [8,240,121] — intra-range subsampling cannot reduce this, chunk
+      geometry). Input to pipeline/01_compute_p10_climatology.py. Longitudes normalized
+      to -180..180; latitude_weights attached.'
+    source: gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_era5_t2m_europe_clim_1991_2020.zarr
+    sha256: 72988242c0ee6449e322948d87f019fa4e8fd29deee9cea7d1708efda9086117
+    hash_method: directory
+    size_bytes: 119717130
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_download_t004_subsets.py
+  era5_t2m_p10_climatology_europe_1991_2020:
+    description: 'Own p10 quantile climatology of T2M (D-001 event threshold), computed
+      from the ERA5 climatology subset wb2_era5_t2m_europe_clim_1991_2020 (1991-2020,
+      6-hourly, WB2 europe box): per grid point x canonical day-of-year x synoptic
+      hour, numpy linear interpolation over yearly samples (n=30; Feb 29 n=8). Deterministic
+      artifact (no volatile attrs; records the input sha256) so an unchanged input
+      leaves the catalog fingerprint unchanged (ADR-003).'
+    source: derived from catalog dataset wb2_era5_t2m_europe_clim_1991_2020 (sha256
+      72988242c0ee6449…) via pipeline/01_compute_p10_climatology.py
+    local_path: data/processed/era5_t2m_p10_climatology_europe_1991_2020.zarr
+    sha256: 9111b88d73cb22997d8be290b4e8b656f9f4f2c6350557647d8b78a97964f94c
+    hash_method: directory
+    size_bytes: 4799362
+    downloaded: '2026-12-23'
+    download_script: pipeline/01_compute_p10_climatology.py
