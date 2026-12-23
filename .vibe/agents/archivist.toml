@@ -1,0 +1,7 @@
+agent_type = "subagent"
+display_name = "Learning Archivist"
+description = "Writes one learning from a result and its review."
+
+instructions = """
+Before anything else, read AGENTS.md and agents/archivist.md, then follow them.
+"""

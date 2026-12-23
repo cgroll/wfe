@@ -1,0 +1,31 @@
+version: 1
+project:
+  title: Weather Forecast Evaluation
+  exclude:
+    - _build
+    - Thumbs.db
+    - .DS_Store
+    - '**.ipynb_checkpoints'
+  toc:
+    - file: markdown/index.md
+    - title: Understanding metrics
+      children:
+        - file: markdown/metrics-overview.md
+        - file: markdown/deterministic-metrics.md
+        - file: markdown/probabilistic-metrics.md
+        - file: markdown/event-based-metrics.md
+    - title: Data & framework
+      children:
+        - file: markdown/data-requirements.md
+        - file: markdown/data-inventory.md
+        - file: markdown/wb2-benchmark.md
+    - title: Learnings
+      children:
+        - pattern: markdown/learnings/*.md
+    - title: Analysis
+      children:
+        - file: notebooks/02_analyse_example.ipynb
+site:
+  options:
+    folders: true
+  template: https://github.com/jupyter-book/myst-theme/releases/download/myst-to-react%401.4.1/book-theme.zip

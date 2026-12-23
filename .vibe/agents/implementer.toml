@@ -1,0 +1,7 @@
+agent_type = "subagent"
+display_name = "Implementer"
+description = "Executes exactly one ticket."
+
+instructions = """
+Before anything else, read AGENTS.md and agents/implementer.md, then follow them.
+"""

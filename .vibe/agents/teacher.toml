@@ -1,0 +1,5 @@
+display_name = "Teacher"
+description = "Public Teacher agent of this project."
+instructions = """
+Before your first response, read AGENTS.md and agents/teacher.md, then follow them.
+"""

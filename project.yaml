@@ -1,0 +1,60 @@
+# project.yaml — onboarding answers (see ONBOARDING.md).
+# Every non-default tool choice needs a matching ADR in pm/decisions/.
+# Filled 2026-12-23 during onboarding with the user.
+# Language rule: all artifacts in English; chat with the user in German.
+
+project:
+  name: "weather-forecast-evaluation"
+  abbreviation: "wfe"
+
+goals:
+  primary: "Build a framework to evaluate weather forecasts ourselves, compare results against Google WeatherBench 2, and document evaluation metrics pedagogically (how they work, pros/cons, pitfalls)."
+  done_when: "Multiple use cases work end to end: (1) our own DVC pipeline reproduces a WB2 reference curve (e.g. IFS ENS T2M 2022 vs ens_mean_vs_era5_240x121_2022.nc) with explained tolerances, and (2) an event-based use case (Brier score with a defined event plus reliability diagrams) runs; the book explains each metric family incl. pros/cons and threshold choice."
+  learning: "Be able to choose, design and critique forecast evaluation metrics independently — incl. event/threshold definition, calibration vs. discrimination, and which data (truth, climatology) each metric needs."
+  prior_knowledge: "Weather data pipelines, ERA5, local climatologies, an existing WB2 prototype (sibling-project-a). New: formal probabilistic and event-based metric design."
+
+starting_point:
+  open_questions:
+    - "Event definition for Brier-style metrics: absolute threshold vs. climatological quantile (riskiest design decision)"
+    - "Data access layer: WB2 GCS + local holdings, with grid/consistency checks"
+    - "Open longitude-normalization bug in sibling-project-a (ACC ran on 19/37 longitudes)"
+  prior_work:
+    - "../sibling-project-a — WB2 prototype (Pangu/GenCast/IFS ENS vs ERA5)"
+    - "../sibling-project-c — ERA5 Z500 1979-2019 + self-computed Z500 climatology"
+    - "../sibling-project-b — local IFS ENS / Extended Range / ERA5-DE data + download scripts"
+    - "../sibling-project-d — percentile-based event definitions; DVC stage pattern mirrored here"
+  constraints:
+    - "All artifacts in English; chat with the user in German"
+    - "uv is installed via mise"
+    - "Local data holdings (book/markdown/data-inventory.md) are used read-only"
+
+autonomy:
+  experiment_time_limit: "1 work session"
+  experiment_cost_limit: ""
+  failed_attempts_before_asking: 3
+  user_checks_cockpit: "at the end of each session (assumption, not explicitly decided)"
+
+agents:
+  tool: "vibe"
+  model_direction: ""       # session default
+  model_implementation: ""  # session default
+
+technology:
+  language: python
+  env: uv
+  pipeline: dvc             # user explicitly required DVC (not Snakemake)
+  book: myst
+  notebooks: jupytext
+  diagrams: drawio+mermaid
+  diagram_export: true
+  ticketing: markdown
+  video_briefings: false
+  publishing: local         # non-default (default: github-pages) -> ADR-001
+
+guardrails:
+  scope: "writes only inside the project folder; read-only access to sibling project data and anonymous gs://weatherbench2 reads allowed (user decision 2026-12-23)"
+  web_search: true
+  downloads_require_approval: false   # anonymous GCS reads and uv installs allowed without per-action approval (user decision 2026-12-23)
+  destructive_ops: "approval-required" # user decision 2026-12-23
+
+topology: monorepo

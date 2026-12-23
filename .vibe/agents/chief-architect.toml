@@ -1,0 +1,6 @@
+display_name = "Chief Architect"
+description = "Public Chief Architect agent of this project."
+instructions = """
+Before your first response, read AGENTS.md and agents/chief-architect.md, then follow them.
+Delegate by spawning the subagent "implementer", "reviewer" or "archivist" (agents.spawn).
+"""

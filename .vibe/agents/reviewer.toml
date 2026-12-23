@@ -1,0 +1,7 @@
+agent_type = "subagent"
+display_name = "Reviewer"
+description = "Independent review and measurement; does not edit."
+disabled_tools = ["edit", "write_file"]
+instructions = """
+Before anything else, read AGENTS.md and agents/reviewer.md, then follow them.
+"""

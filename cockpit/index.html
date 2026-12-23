@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Cockpit — Weather Forecast Evaluation</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:50rem;margin:3rem auto;padding:0 1rem} table{border-collapse:collapse} td,th{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}</style>
+<h1>Project cockpit — Weather Forecast Evaluation</h1>
+<p>Updated by hand by the Chief Architect until it is generated. Last update: 2026-12-23 (onboarding done).</p>
+<h2>Goals</h2>
+<p>Own forecast-evaluation framework (DVC + MyST) · comparison against Google WeatherBench 2 · pedagogical metric documentation. Done when multiple use cases run end to end: WB2 reference-curve replication with explained tolerances, and an event-based use case (Brier + reliability diagrams). Details: <code>project.yaml</code>.</p>
+<h2>Milestones</h2>
+<table><tr><th>Id</th><th>Goal</th><th>State</th></tr>
+<tr><td>M0</td><td>Project instantiated from agentic-lab-template; onboarding done; book builds</td><td>done (2026-12-23)</td></tr>
+<tr><td>M1</td><td>First end-to-end use cases: WB2 replication + event-based (Brier) use case; metric chapters complete</td><td>open</td></tr></table>
+<h2>Open decisions and reversals</h2>
+<table><tr><th>Question</th><th>Working assumption</th></tr>
+<tr><td>Event definition: absolute vs. climatological quantile</td><td>climatological p10 quantile of T2M</td></tr>
+<tr><td>Region definitions</td><td>adopt WB2 regions for comparability</td></tr>
+<tr><td>Longitude bug in sibling-project-a</td><td>separate fix task outside this repo</td></tr></table>
+<p>Publishing: local only (ADR-001). Guardrails: writes local, read-only sibling data + anonymous GCS reads allowed.</p>
+<h2>Latest learnings</h2>
+<ul><li><strong>L-001 (2026-12-23):</strong> xarray inner joins on float-exact coordinates silently drop grid points — ACC in sibling-project-a ran on 19/37 longitudes. Grid assertions are now mandatory before any evaluation (T-001).</li></ul>
+<h2>Active tickets</h2>
+<ul><li>T-001 — data access layer with grid/consistency checks (ready)</li></ul>
+</html>
