@@ -479,3 +479,617 @@ stages:
       hash: md5
       md5: d58175895c5fcc5a9ccce8c6f8da2123
       size: 148081
+  t005_germany_mean_analysis:
+    cmd: uv run python pipeline/01_t005_germany_mean_analysis.py
+    deps:
+    - path: pipeline/01_t005_germany_mean_analysis.py
+      hash: md5
+      md5: 473ec27b6a97f8ce939378fd6e66f804
+      size: 61205
+    - path: wfe/climatology.py
+      hash: md5
+      md5: f067f55a179a1ef03a17300c35888f23
+      size: 14804
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/germany_mean.py
+      hash: md5
+      md5: ee23219c957d653753960048012a1696
+      size: 22131
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/regions.py
+      hash: md5
+      md5: 46af46108e8e8676efeb1d41ac3142a5
+      size: 25199
+    outs:
+    - path: data/processed/t005_below_p10_analysis.nc
+      hash: md5
+      md5: 701a4911f7a217d2f6d9883aee156035
+      size: 49500
+    - path: data/processed/t005_germany_mean_daily_t2m.nc
+      hash: md5
+      md5: a088e963fe92b8359fcf1fa12d931346
+      size: 1703520
+    - path: data/processed/t005_p10_germany_mean_daily_climatology.nc
+      hash: md5
+      md5: 0c31b97bb5976dc7ff330dc6c0c380cb
+      size: 39236
+    - path: output/reports/t005_grid_checks.json
+      hash: md5
+      md5: 65bf24ed584527718087fedd0da2ad0c
+      size: 5398
+    - path: output/reports/t005_grid_checks.md
+      hash: md5
+      md5: 9b686b0c600bcf231f0cd9add7353f83
+      size: 3629
+    - path: output/reports/t005_p10_germany_mean_report.md
+      hash: md5
+      md5: a3b370a0e339ef398022cd28e44c76f6
+      size: 16102
+  t005_p10_notebook:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_t005_p10_germany_mean.ipynb 
+      pipeline/02_t005_p10_germany_mean.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_t005_p10_germany_mean.ipynb
+    deps:
+    - path: data/processed/t005_below_p10_analysis.nc
+      hash: md5
+      md5: 701a4911f7a217d2f6d9883aee156035
+      size: 49500
+    - path: data/processed/t005_germany_mean_daily_t2m.nc
+      hash: md5
+      md5: a088e963fe92b8359fcf1fa12d931346
+      size: 1703520
+    - path: data/processed/t005_p10_germany_mean_daily_climatology.nc
+      hash: md5
+      md5: 0c31b97bb5976dc7ff330dc6c0c380cb
+      size: 39236
+    - path: output/reports/t005_p10_germany_mean_report.md
+      hash: md5
+      md5: 444457d5d3715ad7181919d6fa6675e4
+      size: 16102
+    - path: pipeline/02_t005_p10_germany_mean.py
+      hash: md5
+      md5: 151e7bfa1514c95f1d508f23c8f42aef
+      size: 20849
+    - path: wfe/germany_mean.py
+      hash: md5
+      md5: ee23219c957d653753960048012a1696
+      size: 22131
+    - path: wfe/paths.py
+      hash: md5
+      md5: 88c6a58646b65263b460600ab411e8cf
+      size: 15993
+    outs:
+    - path: book/notebooks/02_t005_p10_germany_mean.ipynb
+      hash: md5
+      md5: cc2e98ee0ef9994a68227f8851cbc617
+      size: 34908
+    - path: output/images/02_t005_below_p10_per_year.png
+      hash: md5
+      md5: 17afed53617b3bf4795e27a15d7c8cc8
+      size: 91343
+    - path: output/images/02_t005_example_cold_spell.png
+      hash: md5
+      md5: ab0eda7494332509951e06236f1f5a07
+      size: 184693
+    - path: output/images/02_t005_p10_annual_cycle.png
+      hash: md5
+      md5: e6686ae55bc5d28dd4aa2e556edf183d
+      size: 307403
+    - path: output/images/02_t005_source_comparison.png
+      hash: md5
+      md5: 456783a2340de840191376c3ca368769
+      size: 590132
+  t006_ens_vs_ext_rmse:
+    cmd: uv run python pipeline/01_t006_ens_vs_ext_rmse.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: dd6a0ae7a49c3f1586eabea090e3cf49
+      size: 11947
+    - path: pipeline/01_t006_ens_vs_ext_rmse.py
+      hash: md5
+      md5: 9805a68eb5dcd87209102a3e616c41b1
+      size: 80253
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 374f5a0a67469565bf449f25036b8ec2
+      size: 26663
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/forecast_eval.py
+      hash: md5
+      md5: b01e35e16dc1ac67b9121b8cff91fc43
+      size: 11981
+    - path: wfe/germany_mean.py
+      hash: md5
+      md5: ee23219c957d653753960048012a1696
+      size: 22131
+    - path: wfe/paths.py
+      hash: md5
+      md5: 27487a8a04fb17eb5ef0668942755ee3
+      size: 17601
+    outs:
+    - path: data/processed/t006_germany_mean_series.nc
+      hash: md5
+      md5: 36f21440d08eb235b9687aca7b28c1fb
+      size: 4208402
+    - path: data/processed/t006_paired_rmse_per_lead_day.nc
+      hash: md5
+      md5: 2321451ad9b6bf5263840df37090823c
+      size: 2812061
+    - path: output/reports/t006_ens_vs_ext_report.md
+      hash: md5
+      md5: f0fba1cd50acd4d3afbbca1b8bac2dae
+      size: 15636
+    - path: output/reports/t006_grid_checks.json
+      hash: md5
+      md5: 19eb5925bd4552a0a32d75c9dda86c65
+      size: 9865
+    - path: output/reports/t006_grid_checks.md
+      hash: md5
+      md5: cc2596c8650c2814b51d1b60ac3a6656
+      size: 6747
+  t006_notebook:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_t006_ens_vs_ext_rmse.ipynb 
+      pipeline/02_t006_ens_vs_ext_rmse.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_t006_ens_vs_ext_rmse.ipynb
+    deps:
+    - path: data/processed/t006_germany_mean_series.nc
+      hash: md5
+      md5: 36f21440d08eb235b9687aca7b28c1fb
+      size: 4208402
+    - path: data/processed/t006_paired_rmse_per_lead_day.nc
+      hash: md5
+      md5: 2321451ad9b6bf5263840df37090823c
+      size: 2812061
+    - path: output/reports/t006_ens_vs_ext_report.md
+      hash: md5
+      md5: f0fba1cd50acd4d3afbbca1b8bac2dae
+      size: 15636
+    - path: output/reports/t006_grid_checks.json
+      hash: md5
+      md5: 19eb5925bd4552a0a32d75c9dda86c65
+      size: 9865
+    - path: pipeline/02_t006_ens_vs_ext_rmse.py
+      hash: md5
+      md5: 6f714482ae4581c9a7d721c73bb08d57
+      size: 16399
+    - path: wfe/paths.py
+      hash: md5
+      md5: 27487a8a04fb17eb5ef0668942755ee3
+      size: 17601
+    outs:
+    - path: book/notebooks/02_t006_ens_vs_ext_rmse.ipynb
+      hash: md5
+      md5: 7db4fcfb33cbb6a1547005173ae88483
+      size: 25202
+    - path: output/images/02_t006_control_vs_mean.png
+      hash: md5
+      md5: 9ee8837f93da304e15a6ce72c555dc89
+      size: 137307
+    - path: output/images/02_t006_diff_ext_minus_ens.png
+      hash: md5
+      md5: 78ec7954e7346b79353e1e6449aea75d
+      size: 146094
+    - path: output/images/02_t006_ext_only_1_46.png
+      hash: md5
+      md5: a7d2d9a083dda51e44f1542d11faa5d0
+      size: 88737
+    - path: output/images/02_t006_representativity.png
+      hash: md5
+      md5: 4e285abdd1cce6637787e39335146183
+      size: 108717
+    - path: output/images/02_t006_rmse_curves_paired.png
+      hash: md5
+      md5: 12647fcfcfa66535c8a5c2ae8898c1c6
+      size: 98348
+  t007_protocol_probe:
+    cmd: uv run python pipeline/01_t007_protocol_probe.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: 3d78292c90f61b8ebb7869b003a5de45
+      size: 16462
+    - path: pipeline/01_t007_protocol_probe.py
+      hash: md5
+      md5: 08e173dd7ce2eac57e3cce8dfb5a08bd
+      size: 27529
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 374f5a0a67469565bf449f25036b8ec2
+      size: 26663
+    - path: wfe/member_brier.py
+      hash: md5
+      md5: 2a77b0084983f7562e6164f032790aa6
+      size: 18615
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/transfer_plan.py
+      hash: md5
+      md5: 2e561147470b2e04737497ffafe3989d
+      size: 10507
+    - path: wfe/wb2_subset.py
+      hash: md5
+      md5: e601b98384f3b330e59e7f0edccae324
+      size: 10355
+    outs:
+    - path: data/raw/wb2_t007_protocol_probe
+      hash: md5
+      md5: 00c307eecf0496077ba833ecc3363049.dir
+      size: 994422
+      nfiles: 138
+    - path: output/reports/t007_protocol_checks.json
+      hash: md5
+      md5: 230418e4de479912e0476010cb952345
+      size: 4913
+    - path: output/reports/t007_protocol_checks.md
+      hash: md5
+      md5: c82c91887500e25b9105e4025f022103
+      size: 4427
+  t007_download:
+    cmd: uv run python pipeline/01_t007_download.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: 3d78292c90f61b8ebb7869b003a5de45
+      size: 16462
+    - path: output/reports/t007_protocol_checks.json
+      hash: md5
+      md5: 230418e4de479912e0476010cb952345
+      size: 4913
+    - path: pipeline/01_t007_download.py
+      hash: md5
+      md5: 2d2847b77d663df0158dffcb5a1ea8bf
+      size: 23846
+    - path: wfe/catalog.py
+      hash: md5
+      md5: 374f5a0a67469565bf449f25036b8ec2
+      size: 26663
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/transfer_plan.py
+      hash: md5
+      md5: 2e561147470b2e04737497ffafe3989d
+      size: 10507
+    - path: wfe/wb2_subset.py
+      hash: md5
+      md5: e601b98384f3b330e59e7f0edccae324
+      size: 10355
+    outs:
+    - path: data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+      hash: md5
+      md5: 53d8c2460e560164839659a707d2150b.dir
+      size: 85782
+      nfiles: 136
+    - path: data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 25b93d6881bede971a8a11d74b10a7dd.dir
+      size: 9553076
+      nfiles: 227
+    - path: data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 9ee31ee8260f31820a5fb20152b5ec24.dir
+      size: 6627907
+      nfiles: 135
+    - path: output/reports/t007_preflight_plan.json
+      hash: md5
+      md5: 6dc152e6e15330427aa18fc4a6b0d48c
+      size: 3475
+  t007_evaluate:
+    cmd: uv run python pipeline/01_t007_evaluate.py
+    deps:
+    - path: data/catalog.yaml
+      hash: md5
+      md5: 3d78292c90f61b8ebb7869b003a5de45
+      size: 16462
+    - path: data/processed/t005_germany_mean_daily_t2m.nc
+      hash: md5
+      md5: a088e963fe92b8359fcf1fa12d931346
+      size: 1703520
+    - path: data/processed/t005_p10_germany_mean_daily_climatology.nc
+      hash: md5
+      md5: 0c31b97bb5976dc7ff330dc6c0c380cb
+      size: 39236
+    - path: data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+      hash: md5
+      md5: 53d8c2460e560164839659a707d2150b.dir
+      size: 85782
+      nfiles: 136
+    - path: data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 25b93d6881bede971a8a11d74b10a7dd.dir
+      size: 9553076
+      nfiles: 227
+    - path: data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 9ee31ee8260f31820a5fb20152b5ec24.dir
+      size: 6627907
+      nfiles: 135
+    - path: output/reports/t007_preflight_plan.json
+      hash: md5
+      md5: 6dc152e6e15330427aa18fc4a6b0d48c
+      size: 3475
+    - path: output/reports/t007_protocol_checks.json
+      hash: md5
+      md5: 230418e4de479912e0476010cb952345
+      size: 4913
+    - path: pipeline/01_t007_evaluate.py
+      hash: md5
+      md5: 19fcf31161272dd1aff214f1502011b2
+      size: 62255
+    - path: wfe/climatology.py
+      hash: md5
+      md5: f067f55a179a1ef03a17300c35888f23
+      size: 14804
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/forecast_eval.py
+      hash: md5
+      md5: b01e35e16dc1ac67b9121b8cff91fc43
+      size: 11981
+    - path: wfe/germany_mean.py
+      hash: md5
+      md5: ee23219c957d653753960048012a1696
+      size: 22131
+    - path: wfe/member_brier.py
+      hash: md5
+      md5: 2a77b0084983f7562e6164f032790aa6
+      size: 18615
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/probabilistic_metrics.py
+      hash: md5
+      md5: 7760463c490eca7f5b645334bc1739a5
+      size: 11809
+    - path: wfe/wb2_subset.py
+      hash: md5
+      md5: e601b98384f3b330e59e7f0edccae324
+      size: 10355
+    outs:
+    - path: data/processed/t007_brier_per_lead_day.nc
+      hash: md5
+      md5: 930de65b7f0fa554641ca9e3a9436f6c
+      size: 84397
+    - path: data/processed/t007_germany_mean_member_series.nc
+      hash: md5
+      md5: 9f398ff00df5986cd565eb2068367f2f
+      size: 587525
+    - path: data/processed/t007_reliability_bins.nc
+      hash: md5
+      md5: f27ef088a7855a1ec677ce7f1a0d4976
+      size: 13344
+    - path: output/reports/t007_brier_ens_vs_ext_report.md
+      hash: md5
+      md5: f9ce5734fdf2f9636d7644f0ec195456
+      size: 15762
+    - path: output/reports/t007_grid_checks.json
+      hash: md5
+      md5: 8a83f9b47f83356209f30c50efd59fc6
+      size: 10251
+    - path: output/reports/t007_grid_checks.md
+      hash: md5
+      md5: a11638ebdefe7a91117b0746c5341ed3
+      size: 4849
+  t007_notebook:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_t007_brier_ens_vs_ext.ipynb 
+      pipeline/02_t007_brier_ens_vs_ext.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_t007_brier_ens_vs_ext.ipynb
+    deps:
+    - path: data/processed/t007_brier_per_lead_day.nc
+      hash: md5
+      md5: f7652cf9a9386c9394d9a73099667507
+      size: 84397
+    - path: data/processed/t007_reliability_bins.nc
+      hash: md5
+      md5: 0c02211ce112d14ba78e265cd4048aa5
+      size: 13344
+    - path: output/reports/t007_brier_ens_vs_ext_report.md
+      hash: md5
+      md5: 9ce2fb5cefdc35077bb28d712021027b
+      size: 15762
+    - path: output/reports/t007_preflight_plan.json
+      hash: md5
+      md5: 6dc152e6e15330427aa18fc4a6b0d48c
+      size: 3475
+    - path: output/reports/t007_protocol_checks.json
+      hash: md5
+      md5: 230418e4de479912e0476010cb952345
+      size: 4913
+    - path: pipeline/02_t007_brier_ens_vs_ext.py
+      hash: md5
+      md5: 7676cf5083a07b3551e1a0dca65b8b41
+      size: 10681
+    - path: wfe/paths.py
+      hash: md5
+      md5: 202751752010eac750c83617c1a97dff
+      size: 22308
+    outs:
+    - path: book/notebooks/02_t007_brier_ens_vs_ext.ipynb
+      hash: md5
+      md5: dc7586f5f351a00c84b2a2e54577400c
+      size: 16094
+    - path: output/images/02_t007_brier_per_lead_day.png
+      hash: md5
+      md5: ce9400488ac723a7024f5aefe0585382
+      size: 162595
+    - path: output/images/02_t007_bss_per_lead_day.png
+      hash: md5
+      md5: 5a7396b1cd44d8102372d174faf0cb56
+      size: 85623
+    - path: output/images/02_t007_paired_diff.png
+      hash: md5
+      md5: a57e5ff7b2030e62b524b8a3bc2cddbd
+      size: 81956
+    - path: output/images/02_t007_reliability.png
+      hash: md5
+      md5: d3007dc8b56198d1624ea9113f8ea21c
+      size: 286527
+  t009_evaluate:
+    cmd: uv run python pipeline/01_t009_auc_vs_brier.py
+    deps:
+    - path: data/processed/t005_p10_germany_mean_daily_climatology.nc
+      hash: md5
+      md5: 0c31b97bb5976dc7ff330dc6c0c380cb
+      size: 39236
+    - path: data/processed/t007_brier_per_lead_day.nc
+      hash: md5
+      md5: 930de65b7f0fa554641ca9e3a9436f6c
+      size: 84397
+    - path: data/processed/t007_germany_mean_member_series.nc
+      hash: md5
+      md5: 9f398ff00df5986cd565eb2068367f2f
+      size: 587525
+    - path: data/processed/t007_reliability_bins.nc
+      hash: md5
+      md5: f27ef088a7855a1ec677ce7f1a0d4976
+      size: 13344
+    - path: data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+      hash: md5
+      md5: 53d8c2460e560164839659a707d2150b.dir
+      size: 85782
+      nfiles: 136
+    - path: data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 25b93d6881bede971a8a11d74b10a7dd.dir
+      size: 9553076
+      nfiles: 227
+    - path: data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+      hash: md5
+      md5: 9ee31ee8260f31820a5fb20152b5ec24.dir
+      size: 6627907
+      nfiles: 135
+    - path: output/reports/t007_protocol_checks.json
+      hash: md5
+      md5: 230418e4de479912e0476010cb952345
+      size: 4913
+    - path: pipeline/01_t009_auc_vs_brier.py
+      hash: md5
+      md5: 1ba5a51cc266f69f51c2394ba217c509
+      size: 67883
+    - path: wfe/data_access.py
+      hash: md5
+      md5: f5869a22733e7027b2445b1534d9acee
+      size: 31104
+    - path: wfe/forecast_eval.py
+      hash: md5
+      md5: b01e35e16dc1ac67b9121b8cff91fc43
+      size: 11981
+    - path: wfe/germany_mean.py
+      hash: md5
+      md5: ee23219c957d653753960048012a1696
+      size: 22131
+    - path: wfe/member_brier.py
+      hash: md5
+      md5: 2a77b0084983f7562e6164f032790aa6
+      size: 18615
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/probabilistic_metrics.py
+      hash: md5
+      md5: 7760463c490eca7f5b645334bc1739a5
+      size: 11809
+    - path: wfe/roc_auc.py
+      hash: md5
+      md5: a3ed7d0252944c8a2f4576180cbf2807
+      size: 21375
+    - path: wfe/wb2_subset.py
+      hash: md5
+      md5: e601b98384f3b330e59e7f0edccae324
+      size: 10355
+    outs:
+    - path: data/processed/t009_auc_vs_brier.nc
+      hash: md5
+      md5: 12c45b3a46ae91240fa48fca88d58d7a
+      size: 68244
+    - path: output/reports/t009_auc_vs_brier_report.md
+      hash: md5
+      md5: e1ca51ca7ec116b21ef222511cad5fdb
+      size: 14546
+    - path: output/reports/t009_grid_checks.json
+      hash: md5
+      md5: 9bc9c9933d8647b221851a21fe068452
+      size: 4757
+    - path: output/reports/t009_grid_checks.md
+      hash: md5
+      md5: fc9c875dcd9ce5664f0e5964cf73050e
+      size: 3177
+  t009_notebook:
+    cmd: MPLBACKEND=Agg uv run jupytext --to notebook --execute --set-kernel 
+      python3 --output book/notebooks/02_t009_auc_vs_brier.ipynb 
+      pipeline/02_t009_auc_vs_brier.py && uv run python 
+      pipeline/_strip_jupytext_metadata.py 
+      book/notebooks/02_t009_auc_vs_brier.ipynb
+    deps:
+    - path: data/processed/t007_brier_per_lead_day.nc
+      hash: md5
+      md5: 930de65b7f0fa554641ca9e3a9436f6c
+      size: 84397
+    - path: data/processed/t007_reliability_bins.nc
+      hash: md5
+      md5: f27ef088a7855a1ec677ce7f1a0d4976
+      size: 13344
+    - path: data/processed/t009_auc_vs_brier.nc
+      hash: md5
+      md5: 12c45b3a46ae91240fa48fca88d58d7a
+      size: 68244
+    - path: output/reports/t009_auc_vs_brier_report.md
+      hash: md5
+      md5: e1ca51ca7ec116b21ef222511cad5fdb
+      size: 14546
+    - path: pipeline/02_t009_auc_vs_brier.py
+      hash: md5
+      md5: fd82ff98865096c45527f4416842614a
+      size: 13078
+    - path: wfe/paths.py
+      hash: md5
+      md5: 05e1cd515407d345d185a72fed9a6bcc
+      size: 23806
+    - path: wfe/roc_auc.py
+      hash: md5
+      md5: a3ed7d0252944c8a2f4576180cbf2807
+      size: 21375
+    outs:
+    - path: book/notebooks/02_t009_auc_vs_brier.ipynb
+      hash: md5
+      md5: 4939a53f32069ffd9d80c8aacbc8d10e
+      size: 18840
+    - path: output/images/02_t009_auc_per_lead_day.png
+      hash: md5
+      md5: e2f7a9606d8045d3a352c6d3485f5972
+      size: 90569
+    - path: output/images/02_t009_divergence_demo.png
+      hash: md5
+      md5: 6ec010f20a9a965cb8f0fa8661b3a3e2
+      size: 99084
+    - path: output/images/02_t009_reliability_murphy.png
+      hash: md5
+      md5: 3d76c6a13817a08d3e4d60cc92461989
+      size: 376836
+    - path: output/images/02_t009_roc_curves.png
+      hash: md5
+      md5: c8941f6ae58bd35097ed557239e86ad9
+      size: 140516

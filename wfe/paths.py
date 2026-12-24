@@ -205,6 +205,201 @@ class ProjPaths:
         return self.reports_path / "t004_brier_report.md"
 
     # ------------------------------------------------------------------ #
+    # T-005 Germany-mean p10 analysis (external local holdings, read-only) #
+    # ------------------------------------------------------------------ #
+
+    @property
+    def t005_germany_mean_daily_nc(self) -> Path:
+        """T-005: Germany-mean T2M series from both local sources, 6-hourly
+        area-weighted spatial means + daily means (00-24 UTC), in K
+        (data/processed/t005_germany_mean_daily_t2m.nc)."""
+        return self.processed_data_path / "t005_germany_mean_daily_t2m.nc"
+
+    @property
+    def t005_p10_climatology_nc(self) -> Path:
+        """T-005: p10 climatology of the Germany-mean DAILY T2M per canonical
+        day-of-year, main window 1991-2020 + sensitivity windows, in K
+        (data/processed/t005_p10_germany_mean_daily_climatology.nc)."""
+        return self.processed_data_path / "t005_p10_germany_mean_daily_climatology.nc"
+
+    @property
+    def t005_below_p10_nc(self) -> Path:
+        """T-005: below-p10 analysis — per-year/per-month counts, season
+        shares, longest spells, source-comparison statistics
+        (data/processed/t005_below_p10_analysis.nc)."""
+        return self.processed_data_path / "t005_below_p10_analysis.nc"
+
+    @property
+    def t005_grid_report_md(self) -> Path:
+        """T-005 grid/input-assertion report, written BEFORE any metric
+        (output/reports/t005_grid_checks.md)."""
+        return self.reports_path / "t005_grid_checks.md"
+
+    @property
+    def t005_report_md(self) -> Path:
+        """T-005 report: p10 values, below-p10 findings, example-year
+        recommendation (output/reports/t005_p10_germany_mean_report.md)."""
+        return self.reports_path / "t005_p10_germany_mean_report.md"
+
+    # ------------------------------------------------------------------ #
+    # T-006 IFS ENS vs IFS Extended Range RMSE (external local holdings)   #
+    # ------------------------------------------------------------------ #
+
+    @property
+    def t006_germany_mean_series_nc(self) -> Path:
+        """T-006: per-init per-lead-day Germany-mean daily T2M series for ENS
+        mean/control (fine 35x37 grid + coarse 6x7 Ext-point subset), Ext
+        mean/control (native 6x7), and the ERA5 truth daily series on both
+        grids (data/processed/t006_germany_mean_series.nc)."""
+        return self.processed_data_path / "t006_germany_mean_series.nc"
+
+    @property
+    def t006_paired_rmse_nc(self) -> Path:
+        """T-006 result: paired RMSE per lead day (ENS vs Ext, days 1-15),
+        Ext-only curve (days 16-46), Ext-ENS difference with bootstrap
+        uncertainty, control-vs-mean extra, representativity statistics and
+        per-init squared errors (data/processed/t006_paired_rmse_per_lead_day.nc)."""
+        return self.processed_data_path / "t006_paired_rmse_per_lead_day.nc"
+
+    @property
+    def t006_grid_report_md(self) -> Path:
+        """T-006 grid/input-assertion report, written BEFORE any metric
+        (output/reports/t006_grid_checks.md)."""
+        return self.reports_path / "t006_grid_checks.md"
+
+    @property
+    def t006_report_md(self) -> Path:
+        """T-006 report: paired RMSE curves, Ext-ENS deviation answer,
+        Ext-only tail, control-vs-mean (output/reports/t006_ens_vs_ext_report.md)."""
+        return self.reports_path / "t006_ens_vs_ext_report.md"
+
+    # ------------------------------------------------------------------ #
+    # T-007 member-based Brier DE<p10: IFS ENS vs IFS Extended Range (WB2) #
+    # ------------------------------------------------------------------ #
+
+    @property
+    def t007_protocol_probe_store(self) -> Path:
+        """T-007 protocol probe directory with three small WB2 subset Zarr
+        stores (ext_raw.zarr, ext_daily.zarr, era5_truth.zarr) used to
+        calibrate the undocumented Ext valid-time convention empirically
+        (L-004) BEFORE the main download (data/raw/wb2_t007_protocol_probe/;
+        catalog: wb2_t007_protocol_probe, directory fingerprint)."""
+        return self.raw_data_path / "wb2_t007_protocol_probe"
+
+    @property
+    def wb2_ifs_ens_members_de_store(self) -> Path:
+        """T-007: IFS ENS T2M member-level forecasts (50 members), WB2 240x121
+        grid, T-005 Germany box subset (6 lat x 9 lon), 22 Mon/Thu 00 UTC inits
+        2021-02-01..2021-04-15, lead days 1-15 (data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr;
+        catalog: wb2_ifs_ens_t2m_members_de_2021feb_apr)."""
+        return self.raw_data_path / "wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr"
+
+    @property
+    def wb2_ifs_ext_members_de_store(self) -> Path:
+        """T-007: IFS Extended Range T2M member-level forecasts (50 members,
+        native 24 h mean product), WB2 240x121 grid, T-005 Germany box subset,
+        same 22 inits, lead days 1-46 (data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr;
+        catalog: wb2_ifs_ext_t2m_members_de_2021feb_apr)."""
+        return self.raw_data_path / "wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr"
+
+    @property
+    def wb2_era5_truth_de_store(self) -> Path:
+        """T-007: ERA5 T2M truth for the T-007 valid-time range
+        (2021-02-01 00:00..2021-05-30 18:00, 6-hourly), WB2 240x121 grid,
+        T-005 Germany box subset (data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr;
+        catalog: wb2_era5_t2m_de_2021feb_may_truth)."""
+        return self.raw_data_path / "wb2_era5_t2m_de_2021feb_may_truth.zarr"
+
+    @property
+    def t007_protocol_checks_json(self) -> Path:
+        """T-007 protocol-calibration evidence + decision (machine-readable;
+        output/reports/t007_protocol_checks.json). Read by the download stage."""
+        return self.reports_path / "t007_protocol_checks.json"
+
+    @property
+    def t007_protocol_checks_md(self) -> Path:
+        """T-007 protocol-calibration report (output/reports/t007_protocol_checks.md)."""
+        return self.reports_path / "t007_protocol_checks.md"
+
+    @property
+    def t007_preflight_plan_json(self) -> Path:
+        """T-007 main-download pre-flight plan (exact planned transfer per
+        dataset, init set, lead ranges, truth window, budget;
+        output/reports/t007_preflight_plan.json)."""
+        return self.reports_path / "t007_preflight_plan.json"
+
+    @property
+    def t007_germany_mean_member_series_nc(self) -> Path:
+        """T-007: per-init per-lead-day per-member Germany-mean daily T2M
+        series for both models + ERA5 truth daily series + p10 thresholds +
+        event occurrences (data/processed/t007_germany_mean_member_series.nc)."""
+        return self.processed_data_path / "t007_germany_mean_member_series.nc"
+
+    @property
+    def t007_brier_per_lead_day_nc(self) -> Path:
+        """T-007 result: Brier / BSS / base rates per lead day for both models,
+        paired Ext-ENS differences with bootstrap CIs on common lead days,
+        per-init per-lead-day probabilities and occurrences
+        (data/processed/t007_brier_per_lead_day.nc)."""
+        return self.processed_data_path / "t007_brier_per_lead_day.nc"
+
+    @property
+    def t007_reliability_bins_nc(self) -> Path:
+        """T-007 result: reliability-diagram bin statistics per model and lead
+        group (data/processed/t007_reliability_bins.nc)."""
+        return self.processed_data_path / "t007_reliability_bins.nc"
+
+    @property
+    def t007_grid_report_md(self) -> Path:
+        """T-007 grid/input-assertion report, written BEFORE any metric
+        (output/reports/t007_grid_checks.md)."""
+        return self.reports_path / "t007_grid_checks.md"
+
+    @property
+    def t007_grid_report_json(self) -> Path:
+        """T-007 grid/input-assertion report, machine-readable
+        (output/reports/t007_grid_checks.json)."""
+        return self.reports_path / "t007_grid_checks.json"
+
+    @property
+    def t007_report_md(self) -> Path:
+        """T-007 report: Brier/BSS/reliability curves, paired model comparison,
+        Ext-only tail, written comparison (output/reports/t007_brier_ens_vs_ext_report.md)."""
+        return self.reports_path / "t007_brier_ens_vs_ext_report.md"
+
+    # ------------------------------------------------------------------ #
+    # T-009 ROC-AUC vs Brier (incl. Murphy decomposition) on T-007 data   #
+    # ------------------------------------------------------------------ #
+
+    @property
+    def t009_auc_vs_brier_nc(self) -> Path:
+        """T-009 result: ROC-AUC per lead day (with bootstrap CIs) and pooled,
+        Murphy decomposition (REL/RES/UNC) per lead group, head-to-head
+        AUC/BS/BSS arrays, the labeled synthetic monotone-recalibration
+        divergence demo, and the clearly-labeled grid-point-wise variant
+        (data/processed/t009_auc_vs_brier.nc)."""
+        return self.processed_data_path / "t009_auc_vs_brier.nc"
+
+    @property
+    def t009_grid_report_md(self) -> Path:
+        """T-009 grid/input-assertion report, written BEFORE any metric
+        (output/reports/t009_grid_checks.md)."""
+        return self.reports_path / "t009_grid_checks.md"
+
+    @property
+    def t009_grid_report_json(self) -> Path:
+        """T-009 grid/input-assertion report, machine-readable
+        (output/reports/t009_grid_checks.json)."""
+        return self.reports_path / "t009_grid_checks.json"
+
+    @property
+    def t009_report_md(self) -> Path:
+        """T-009 report: AUC vs BS/BSS head-to-head, Murphy components,
+        demonstrated divergence case, verified written answer to the user
+        hypothesis (output/reports/t009_auc_vs_brier_report.md)."""
+        return self.reports_path / "t009_auc_vs_brier_report.md"
+
+    # ------------------------------------------------------------------ #
     # Output directories                                                   #
     # ------------------------------------------------------------------ #
 
@@ -262,6 +457,20 @@ class ProjPaths:
     def external_ifs_ens_de(self) -> Path:
         """IFS ENS Germany (sibling-project-b)."""
         return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/ifs_ens_de"
+
+    @property
+    def external_wb2_t2m_de_6h(self) -> Path:
+        """WB2 ERA5 T2M Germany subset, 6-hourly 1979-2022, 6 lat x 9 lon
+        (47.99-55.5 N, 3-15 E), units K (sibling-project-b,
+        read-only; T-005 long climatology record)."""
+        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc"
+
+    @property
+    def external_era5_de_6h(self) -> Path:
+        """ERA5 Germany T2M (plus WS10), 6-hourly 2018-10..2026-07,
+        35 lat x 37 lon (47-55.5 N, 6-15 E), units degC
+        (sibling-project-b, read-only; T-005 recent-years record)."""
+        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/era5_de_6h.nc"
 
     # Old sibling-project-a artifacts — read-only. The europe climatology
     # artifact is the L-001 failure case (missing longitude normalization +

@@ -20,8 +20,24 @@
 #   download_script  stage script that (re)produces the local data
 #   variants         optional named subsets (own local_path/sha256/parent)
 #
+# external_datasets  optional second mapping: READ-ONLY references to holdings
+#                    OUTSIDE the project root (sibling projects). Fields:
+#                      description, source (path as given; relative forms resolve
+#                      against the project root at read time), sha256,
+#                      hash_method, size_bytes, fingerprinted (ISO date),
+#                      read_only: true. Deliberately NO local_path/cloud_path:
+#                      no sync/pull/resolve operation can write to them, so the
+#                      inside-root guard for local_path does not apply here.
+#                    Register via register_external_dataset(); verify via
+#                    verify_external_checksum().
+#
+# Guard: local_path values are RESOLVED before the inside-root check — absolute
+# paths, relative '..' escapes and symlink escapes all raise (writes must stay
+# inside the project folder).
+#
 # This header is rewritten by wfe/catalog.py on every save. Edit entries via the
-# helpers (register_dataset / refresh_checksum) or by hand; keep field names stable.
+# helpers (register_dataset / refresh_checksum / register_external_dataset) or by
+# hand; keep field names stable.
 schema_version: 1
 datasets:
   demo_synthetic_t2m:
@@ -139,3 +155,106 @@ datasets:
     size_bytes: 4799362
     downloaded: '2026-12-23'
     download_script: pipeline/01_compute_p10_climatology.py
+  wb2_t007_protocol_probe:
+    description: 'T-007 protocol probe: small WB2 subsets used to calibrate the undocumented
+      IFS Extended Range valid-time convention empirically (L-004) BEFORE the main
+      download. ext_raw.zarr: 2m_temperature, inits (''2021-02-01'', ''2021-02-08'')
+      (00 UTC), all 46 leads (days 1..46), 50 members, T-005 Germany box (6x9). ext_daily.zarr:
+      same from the daily store, init (''2021-02-01'',) (leads 0..45). era5_truth.zarr:
+      ERA5 2m_temperature 6-hourly (''2021-02-01 00:00'', ''2021-03-31 18:00''), same
+      box. Partial Zarr reads; global spatial chunks set the transfer cost (L-005).
+      Canonical dim order, de-noised float64 coordinates (positional box slicing,
+      L-001), full-grid-sliced cell-area weights attached (L-006).'
+    source: gs://weatherbench2/datasets/ifs_extended_range/raw/ifs-ext-single-level-avg.zarr
+      ; gs://weatherbench2/datasets/ifs_extended_range/daily/ifs-ext-full-single-level-avg.zarr
+      ; gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_t007_protocol_probe
+    sha256: 70287e0616b3b7c8d5e496f3730351d2c43e5e9e4b553e9dbc110ba6ab2496b8
+    hash_method: directory
+    size_bytes: 994422
+    downloaded: '2026-12-24'
+    download_script: pipeline/01_t007_protocol_probe.py
+  wb2_ifs_ens_t2m_members_de_2021feb_apr:
+    description: 'IFS ENS T2M member-level forecasts (50 members, number 1..50), WB2
+      240x121 grid, T-005 Germany box subset (6 lat x 9 lon, 48-55.5 N / 3-15 E).
+      Subset: 2m_temperature, 22 common inits 2021-02-01..2021-04-15 (Ext-native Mon/Thu
+      00 UTC), all 61 lead times (0..360 h, 6-hourly instantaneous; evaluation uses
+      lead days 1-15). Partial Zarr read from the member store; global spatial chunks
+      ([1,50,8,240,121]) set the transfer cost (~235 MB/init, L-005). Canonical dim
+      order, de-noised float64 coordinates (positional box slicing, L-001), full-grid-sliced
+      cell-area weights attached (L-006).'
+    source: gs://weatherbench2/datasets/ifs_ens/2018-2022-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+    sha256: 4441bad1a077fd866c315a0e19a419629b44a78fbe9a1beedfbfb055b83026c6
+    hash_method: directory
+    size_bytes: 9553076
+    downloaded: '2026-12-24'
+    download_script: pipeline/01_t007_download.py
+  wb2_ifs_ext_t2m_members_de_2021feb_apr:
+    description: 'IFS Extended Range T2M member-level forecasts (50 members, number
+      1..50; native 24 h mean product), WB2 240x121 grid, T-005 Germany box subset
+      (6x9). Subset: 2m_temperature, 22 inits 2021-02-01..2021-04-15 (Mon/Thu 00 UTC),
+      all 46 leads (days 1..46). Store and valid-day convention from the T-007 protocol
+      probe (L-004): lead L (days) covers the UTC calendar day init + (L-1) — the
+      native 24 h mean ENDS at the store valid_time label init + L days (candidate
+      ''ending'', decided by RMSE vs ERA5 truth). Partial Zarr read; global chunks
+      ([1,50,23,121,240]) set the transfer cost (~140 MB/init). Canonical dim order
+      (remote has latitude/longitude swapped vs ifs_ens), de-noised coordinates, full-grid-sliced
+      weights attached.'
+    source: gs://weatherbench2/datasets/ifs_extended_range/raw/ifs-ext-single-level-avg.zarr
+    local_path: data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+    sha256: 36d35142b2f1d64b6ae673d950a258c41d410de243f016cdeaef17abd2fd1ed1
+    hash_method: directory
+    size_bytes: 6627907
+    downloaded: '2026-12-24'
+    download_script: pipeline/01_t007_download.py
+  wb2_era5_t2m_de_2021feb_may_truth:
+    description: 'ERA5 T2M truth for the T-007 evaluation: 6-hourly 2m_temperature
+      2021-02-01T00:00..2021-05-30T18:00 (covers the valid-day range of both models
+      incl. the Ext 46-day tail), T-005 Germany box subset (6x9), same grid as the
+      forecast subsets. Partial Zarr read; global chunks ([8,240,121]) set the transfer
+      cost. Canonical dim order (time, latitude, longitude), de-noised coordinates,
+      full-grid-sliced weights attached.'
+    source: gs://weatherbench2/datasets/era5/1959-2023_01_10-6h-240x121_equiangular_with_poles_conservative.zarr
+    local_path: data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+    sha256: cdf79586efc862977e1bf1b8f0060ae673cfecec908ee3f3d38a11b930cc0723
+    hash_method: directory
+    size_bytes: 85782
+    downloaded: '2026-12-24'
+    download_script: pipeline/01_t007_download.py
+external_datasets:
+  external_ifs_ens_de:
+    description: 'IFS ENS DE (read-only sibling holding, sibling-project-b):
+      one NetCDF per init 2020-10-15..2026-06-26 daily, leads 0-360 h (3-hourly to
+      144 h, then 6-hourly; instantaneous), 35x37 grid (47-55.5 N, 6-15 E), t2m_control/t2m_mean/t2m_std
+      in degC, 51 members in the mean. Used by T-006 (paired RMSE vs IFS Extended
+      Range). Never written by this repo.'
+    source: ../sibling-project-b/data/inputs/swst/ifs_ens_de
+    sha256: 51dd3e4fd54d3d2b30b07738804712f7943d35c67b3fde9bf324812784640eb8
+    hash_method: directory
+    size_bytes: 3741448194
+    fingerprinted: '2026-12-24'
+    read_only: true
+  external_ifs_ext_de:
+    description: 'IFS Extended Range DE (read-only sibling holding, sibling-project-b):
+      one NetCDF per init 2022-03-07..2026-06-26 (Mon/Thu until 2023-06, daily since
+      2023-07), t2m leads 24-1104 h daily = lead days 1-46 as the native S2S 24 h
+      mean ending at lead_hours_t2m, 6x7 grid (48-55.5 N, 6-15 E, subset of the ENS
+      grid points), degC; member count 51 until 2023-06-26, 101 from 2023-06-28. Used
+      by T-006. Never written by this repo.'
+    source: ../sibling-project-b/data/inputs/swst/ifs_ext_de
+    sha256: c6e7a81d18aea88b4c652006e239309ee3f91dc55cba8046b43c0d0c13873b9a
+    hash_method: directory
+    size_bytes: 159139831
+    fingerprinted: '2026-12-24'
+    read_only: true
+  external_era5_de_6h:
+    description: 'ERA5 DE truth (read-only sibling holding, sibling-project-b):
+      6-hourly t2m/ws10 2018-10..2026-07, 35x37 grid (47-55.5 N, 6-15 E), degC. Truth
+      for T-005 and T-006. Never written by this repo.'
+    source: ../sibling-project-b/data/inputs/swst/era5_de_6h.nc
+    sha256: 590edd9ad0e44335ad94a835f5c9883808b832a1a7a90838f1d6b1179e36cf35
+    hash_method: file
+    size_bytes: 78046771
+    fingerprinted: '2026-12-24'
+    read_only: true

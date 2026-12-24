@@ -16,6 +16,7 @@ project:
         - file: markdown/deterministic-metrics.md
         - file: markdown/probabilistic-metrics.md
         - file: markdown/event-based-metrics.md
+        - file: markdown/metric-intuition-brier-vs-auc.md
     - title: Data & framework
       children:
         - file: markdown/data-requirements.md
@@ -29,6 +30,10 @@ project:
         - file: notebooks/02_grid_checks.ipynb
         - file: notebooks/02_wb2_replication.ipynb
         - file: notebooks/02_brier_event_definition.ipynb
+        - file: notebooks/02_t005_p10_germany_mean.ipynb
+        - file: notebooks/02_t006_ens_vs_ext_rmse.ipynb
+        - file: notebooks/02_t007_brier_ens_vs_ext.ipynb
+        - file: notebooks/02_t009_auc_vs_brier.ipynb
 site:
   options:
     folders: true

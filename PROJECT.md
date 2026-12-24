@@ -18,9 +18,27 @@ ADR-003 (DVC tracks catalog entry + SHA256, not data; hash change triggers
 metric. Book pages: `project-overview.md` (dashboard style per user feedback),
 `data-catalog-explained.md`. Teacher agent iterated 4× on user communication.
 
-**In flight:** none. **M1 reached (2026-12-23).** Next: M2 (own metric) —
-not yet specified; propose after user reviews M1 results. Or commit the
-session's work (all uncommitted, user decision).
+**In flight:** T-010 (Teacher explainer: Brier vs AUC with real data) with
+teacher agent. **Done since last commit:** M2 complete (T-005/T-006/T-007,
+learnings L-006..L-008) + T-009 (ROC-AUC vs Brier head-to-head on real data:
+pooled AUC 0.900 both models days 1-15, Ext tail 0.586; Murphy BS 0.1108 =
+REL 0.0375 - RES 0.1119 + UNC 0.1852; divergence demo AUC invariant at
+0.9003 while BS moves; user hypothesis 'AUC worse than Brier' refined -
+confirmed for this use case with pro-AUC base-rate independence measured).
+280/280 tests. Uncommitted: everything since M1 commit 3d84ee4.
+**Done since last commit:** T-005 p10 Germany-mean analysis — done, reviewed.
+MAJOR review finding F1 (pole-extended weights on cut grid, ~87% on edge row)
+fixed via full-grid cos(lat) weights; final p10: Jan 15 = 272.14K (-1.01 degC),
+Jul 15 = 287.19K; below-p10 in EVERY month (summer largest); example year
+2021 (secondary 2022) for T-007. Learning L-006 (full-grid-weights-then-slice;
+shared-helper self-checks are blind to systematic errors). 199/199 tests.
+**M2 scoped (2026-12-23, user request):** Germany use cases — T-005 p10
+understanding (local data 1979–2022 + 2018–2026, no downloads), T-006 IFS
+ENS vs Extended Range RMSE (local holdings 2020–2026, no downloads), T-007
+member-based Brier DE<p10 for both models (WB2 remote 2018–2022; user
+confirmed WB2 member path over local mean/std approximation). M2 own-metric
+moved to M3. Key constraint found: local IFS holdings have NO ensemble
+members (control/mean/std only) → member-based scores need WB2.
 
 **Done this session (2026-12-23):**
 - T-001 data access layer + grid checks + longitude test cases — done, reviewed
@@ -62,15 +80,14 @@ session's work (all uncommitted, user decision).
   `wfe/regions.py`, `wfe/wb2_metrics.py`. Learning L-004 (final, Archivist).
 
 ## Next
-1. **User reviews M1 results** (book: `project-overview.md`,
-   `data-catalog-explained.md`, WB2 replication + Brier notebooks).
-2. **Commit decision:** all of T-001–T-004 + ADRs/decisions/learnings are
-   uncommitted in the working tree (single template commit as baseline).
-   Commit only when the user asks.
-3. **M2 (own metric):** specify after M1 review — T-004's BSS vs raw-BS
-   ranking reversal is direct input for metric design.
-4. Fix the open longitude bug in `sibling-project-a` (separate task) so its
-   Pangu-2022 comparison is clean again.
+1. **Commit decision:** T-005..T-007 + M2 roadmap + learnings L-006..L-008
+   are uncommitted (M1 commit 3d84ee4 is the baseline). Commit on user request.
+2. **M3 (own metric):** specify with user — direct inputs: T-004 ranking
+   reversal (raw BS vs BSS), T-006 representativity decomposition, T-007
+   indistinguishability result.
+3. **T-008 (drafted):** remove hard network dependency from evaluation
+   stages (offline reproduce) — from T-007 review.
+4. Fix the open longitude bug in `sibling-project-a` (separate task).
 
 ## Open decisions
 | Question | Working assumption | Verify by |
@@ -114,3 +131,19 @@ session's work (all uncommitted, user decision).
   across events; event definition reversed our ranking (raw BS → p10, BSS →
   frost). Written interpretations must be verified against stored outputs
   before teaching them in the book. See `learnings/L-005-*.md`.
+- **2026-12-23 — L-006:** never apply pole-extended latitude weights to cut
+  grids (~87% weight on edge row; winter p10 shifted 1.6 K). Compute cos(lat)
+  weights on the full grid, then slice. Self-checks with shared helpers are
+  blind to systematic errors — independence must extend to the helpers.
+  See `learnings/L-006-*.md`.
+- **2026-12-23 — L-007:** different grids are not the same quantity; model
+  comparisons need identical grids or an explicit representativity
+  decomposition (headline vs same-grid can have opposite signs). Era/period
+  confounds in local holdings (member count 51→101, schedule changes) must be
+  carried as sensitivities. See `learnings/L-007-*.md`.
+- **2026-12-23 — L-008:** WB2 store protocols are calibrated empirically,
+  never assumed (dim-order swap, days vs hours, valid-time convention decided
+  by RMSE margin); remote coordinate noise requires positional de-noised
+  slicing. ENS vs Ext statistically indistinguishable for DE cold-event
+  probabilities on days 1-15 (BSS +0.463 vs +0.459); Ext tail = small-sample
+  noise, not base-rate-driven for BSS. See `learnings/L-008-*.md`.

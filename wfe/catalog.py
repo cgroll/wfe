@@ -77,8 +77,24 @@ CATALOG_HEADER = """\
 #   download_script  stage script that (re)produces the local data
 #   variants         optional named subsets (own local_path/sha256/parent)
 #
+# external_datasets  optional second mapping: READ-ONLY references to holdings
+#                    OUTSIDE the project root (sibling projects). Fields:
+#                      description, source (path as given; relative forms resolve
+#                      against the project root at read time), sha256,
+#                      hash_method, size_bytes, fingerprinted (ISO date),
+#                      read_only: true. Deliberately NO local_path/cloud_path:
+#                      no sync/pull/resolve operation can write to them, so the
+#                      inside-root guard for local_path does not apply here.
+#                    Register via register_external_dataset(); verify via
+#                    verify_external_checksum().
+#
+# Guard: local_path values are RESOLVED before the inside-root check — absolute
+# paths, relative '..' escapes and symlink escapes all raise (writes must stay
+# inside the project folder).
+#
 # This header is rewritten by wfe/catalog.py on every save. Edit entries via the
-# helpers (register_dataset / refresh_checksum) or by hand; keep field names stable.
+# helpers (register_dataset / refresh_checksum / register_external_dataset) or by
+# hand; keep field names stable.
 """
 
 # Entry field order for stable, readable Git diffs (ADR-003 schema + hash_method).
@@ -93,6 +109,19 @@ ENTRY_FIELD_ORDER = (
     "downloaded",
     "download_script",
     "variants",
+)
+
+# Field order for READ-ONLY external references (outside-root holdings; see
+# register_external_dataset). Deliberately NO local_path/cloud_path: no
+# sync/pull/resolve operation can write to an external entry.
+EXTERNAL_FIELD_ORDER = (
+    "description",
+    "source",
+    "sha256",
+    "hash_method",
+    "size_bytes",
+    "fingerprinted",
+    "read_only",
 )
 
 _CHUNK = 1024 * 1024
@@ -222,6 +251,10 @@ def load_catalog(*, root: str | Path | None = None, catalog_path: str | Path | N
         raise CatalogError(
             f"invalid catalog file {path}: expected a mapping with a 'datasets' mapping"
         )
+    if "external_datasets" in data and not isinstance(data["external_datasets"], dict):
+        raise CatalogError(
+            f"invalid catalog file {path}: 'external_datasets' must be a mapping when present"
+        )
     data.setdefault("schema_version", SCHEMA_VERSION)
     return data
 
@@ -266,17 +299,30 @@ def get_path(name: str, *, root: str | Path | None = None, catalog_path: str | P
 
 
 def _stored_local_path(local_path: str | Path, root: Path) -> str:
-    """Normalize a local_path to the repo-relative form stored in the catalog."""
+    """Normalize a local_path to the repo-relative form stored in the catalog.
+
+    Hardened guard (review follow-up on T-006): the candidate path is RESOLVED
+    before the inside-root check, so absolute paths, relative ``..`` escapes
+    and symlink escapes are all caught — a relative ``../`` path must not
+    bypass the guard. Writes must stay inside the project folder
+    (project.yaml guardrails), so anything resolving outside the root raises.
+    Read-only references to outside-root holdings belong in the catalog's
+    ``external_datasets`` section (:func:`register_external_dataset`), which
+    has no ``local_path`` and therefore no write/sync semantics.
+    """
     p = Path(local_path)
-    if p.is_absolute():
-        try:
-            return p.resolve().relative_to(root.resolve()).as_posix()
-        except ValueError:
-            raise CatalogError(
-                f"local_path {p} is outside the project root {root} — catalog paths "
-                "must be repo-relative so a fresh checkout resolves the same locations"
-            ) from None
-    return p.as_posix()
+    root_resolved = Path(root).resolve()
+    candidate = (p if p.is_absolute() else root_resolved / p).resolve()
+    try:
+        return candidate.relative_to(root_resolved).as_posix()
+    except ValueError:
+        raise CatalogError(
+            f"local_path {local_path!r} resolves to {candidate}, outside the project root "
+            f"{root_resolved} — catalog local_path values must stay inside the project "
+            "(writes must stay inside the project folder; relative '..' escapes and "
+            "symlink escapes are rejected too). For read-only references to outside-root "
+            "holdings use register_external_dataset() (external_datasets section)."
+        ) from None
 
 
 def _ordered_entry(entry: dict) -> dict:
@@ -448,3 +494,122 @@ def resolve(
         pointer_dir.mkdir(parents=True, exist_ok=True)
         (pointer_dir / f"{name}.path").write_text(str(data_path) + "\n", encoding="utf-8")
     return data_path
+
+
+# --------------------------------------------------------------------------- #
+# External read-only references (outside-root holdings, e.g. sibling projects) #
+# --------------------------------------------------------------------------- #
+#
+# External entries live in the catalog's top-level 'external_datasets' mapping
+# and deliberately have NO local_path/cloud_path: no sync/pull/resolve operation
+# iterates them (list_datasets/get_entry only see 'datasets'), so nothing can
+# write outside the project root through them. The inside-root guard for
+# local_path therefore does not apply here by design — this is the sanctioned
+# way to catalog-reference read-only sibling holdings (T-006).
+
+
+def _ordered_external_entry(entry: dict) -> dict:
+    """Re-order an external entry per EXTERNAL_FIELD_ORDER (stable Git diffs)."""
+    ordered = {k: entry[k] for k in EXTERNAL_FIELD_ORDER if k in entry}
+    for k, v in entry.items():
+        if k not in ordered:
+            ordered[k] = v
+    return ordered
+
+
+def list_external_datasets(*, root: str | Path | None = None, catalog_path: str | Path | None = None) -> list[str]:
+    """Sorted names of all registered external (read-only, outside-root) references."""
+    catalog = load_catalog(root=root, catalog_path=catalog_path)
+    return sorted(catalog.get("external_datasets", {}))
+
+
+def get_external_entry(name: str, *, root: str | Path | None = None, catalog_path: str | Path | None = None) -> dict:
+    """The external entry for ``name`` (a copy); raises for unknown names."""
+    catalog = load_catalog(root=root, catalog_path=catalog_path)
+    external = catalog.get("external_datasets", {})
+    if name not in external:
+        raise CatalogError(
+            f"unknown external dataset {name!r} — registered external: "
+            f"{sorted(external) or '(none)'}. Register it with register_external_dataset()."
+        )
+    return copy.deepcopy(external[name])
+
+
+def external_source_path(entry: dict, *, root: str | Path | None = None) -> Path:
+    """Absolute path of an external entry's source (relative forms resolve against root)."""
+    root = resolve_root(root)
+    src = Path(entry["source"])
+    return (src if src.is_absolute() else root / src).resolve()
+
+
+def register_external_dataset(
+    name: str,
+    *,
+    source_path: str | Path,
+    root: str | Path | None = None,
+    catalog_path: str | Path | None = None,
+    description: str | None = None,
+) -> dict:
+    """Register a READ-ONLY reference to a holding OUTSIDE the project root.
+
+    The source is fingerprinted read-only (file SHA256 / directory manifest) and
+    stored in the catalog's 'external_datasets' section with ``read_only: true``
+    and NO local_path — nothing can write to it through the catalog. The source
+    string is stored as given; relative forms (e.g. '../sibling/data') resolve
+    against the project root at read time, portable across checkouts with the
+    same sibling layout (the same assumption wfe/paths.py RESEARCH_ROOT makes).
+
+    Refuses sources that resolve INSIDE the project root (those must be regular
+    datasets via :func:`register_dataset`) — loud, no guessing. The catalog file
+    is rewritten only when the entry actually changed (ADR-003 save-only-on-change).
+    """
+    root = resolve_root(root)
+    path = catalog_file(root, catalog_path)
+    catalog = load_catalog(root=root, catalog_path=path)
+    resolved = Path(source_path)
+    resolved = (resolved if resolved.is_absolute() else root / resolved).resolve()
+    if resolved.is_relative_to(root.resolve()):
+        raise CatalogError(
+            f"external source {source_path!r} resolves to {resolved}, INSIDE the project root "
+            f"{root.resolve()} — project-internal data must be registered with "
+            "register_dataset() (local_path), not as an external reference"
+        )
+    external = catalog.setdefault("external_datasets", {})
+    existing = external.get(name, {})
+    entry = copy.deepcopy(existing)
+    entry["source"] = str(source_path)
+    if description is not None and entry.get("description") != description:
+        entry["description"] = description
+    entry["read_only"] = True
+    if resolved.exists():
+        fp = compute_fingerprint(resolved)
+        if (entry.get("sha256"), entry.get("hash_method"), entry.get("size_bytes")) != (
+            fp.sha256, fp.method, fp.size_bytes,
+        ):
+            entry["sha256"] = fp.sha256
+            entry["hash_method"] = fp.method
+            entry["size_bytes"] = fp.size_bytes
+            entry["fingerprinted"] = datetime.now(timezone.utc).date().isoformat()
+    else:
+        for key in ("sha256", "hash_method", "size_bytes", "fingerprinted"):
+            entry.setdefault(key, None)
+    ordered = _ordered_external_entry(entry)
+    if ordered != existing:
+        external[name] = ordered
+        save_catalog(catalog, root=root, catalog_path=path)
+    return copy.deepcopy(ordered)
+
+
+def verify_external_checksum(name: str, *, root: str | Path | None = None, catalog_path: str | Path | None = None) -> bool:
+    """True when the external source exists and matches its stored fingerprint."""
+    entry = get_external_entry(name, root=root, catalog_path=catalog_path)
+    expected = entry.get("sha256")
+    if not expected:
+        return False
+    src = external_source_path(entry, root=root)
+    if not src.exists():
+        return False
+    fp = compute_fingerprint(src)
+    if entry.get("hash_method") and fp.method != entry["hash_method"]:
+        return False
+    return fp.sha256 == expected

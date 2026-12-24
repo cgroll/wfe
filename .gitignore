@@ -48,3 +48,6 @@ video/*/deck-scenes.js
 # Experiment outputs: reports (md/json) stay trackable, regenerable NetCDF
 # dumps are not (T-003 EXP-003 calibration evidence)
 experiments/*/output/*.nc
+
+# Reviewer scratch dirs (session-internal, not for tracking)
+review_t006_scratch/

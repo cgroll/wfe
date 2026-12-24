@@ -268,3 +268,349 @@ stages:
           cache: false
       - output/images/02_t004_threshold_maps.png:
           cache: false
+
+  # T-005: Germany-mean daily T2M from the two LOCAL read-only holdings (no
+  # downloads) — area-weighted spatial means -> daily means (00-24 UTC) ->
+  # p10 climatology per canonical day-of-year (main window 1991-2020 +
+  # sensitivity) -> below-p10 analysis (seasonality / per-year / spells) ->
+  # example-year recommendation for T-007. Grid/input checks BEFORE any
+  # metric (L-001 rule), incl. the L-001 float-noise finding on the WB2
+  # coordinates and its explicit de-noising; cross-source comparison only on
+  # the common domain 6-15 E, 48-55.5 N. The report is generated from the
+  # STORED artifacts (L-005 rule). External inputs are read via wfe/paths.py
+  # at runtime (outside the repo, therefore not DVC deps — same pattern as
+  # the T-001 external holdings).
+  t005_germany_mean_analysis:
+    cmd: uv run python pipeline/01_t005_germany_mean_analysis.py
+    deps:
+      - pipeline/01_t005_germany_mean_analysis.py
+      - wfe/germany_mean.py
+      - wfe/climatology.py
+      - wfe/data_access.py
+      - wfe/regions.py
+      - wfe/paths.py
+    outs:
+      - data/processed/t005_germany_mean_daily_t2m.nc:
+          cache: false
+          persist: true
+      - data/processed/t005_p10_germany_mean_daily_climatology.nc:
+          cache: false
+          persist: true
+      - data/processed/t005_below_p10_analysis.nc:
+          cache: false
+          persist: true
+      - output/reports/t005_grid_checks.md:
+          cache: false
+          persist: true
+      - output/reports/t005_grid_checks.json:
+          cache: false
+          persist: true
+      - output/reports/t005_p10_germany_mean_report.md:
+          cache: false
+          persist: true
+
+  # T-005: analysis notebook (jupytext, executed by DVC into the book) —
+  # p10 annual cycle, below-p10 per year + month heatmap, example cold
+  # spell 2021, source-comparison / representativity figures.
+  t005_p10_notebook:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_t005_p10_germany_mean.ipynb
+      pipeline/02_t005_p10_germany_mean.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_t005_p10_germany_mean.ipynb
+    deps:
+      - pipeline/02_t005_p10_germany_mean.py
+      - wfe/germany_mean.py
+      - wfe/paths.py
+      - data/processed/t005_germany_mean_daily_t2m.nc
+      - data/processed/t005_p10_germany_mean_daily_climatology.nc
+      - data/processed/t005_below_p10_analysis.nc
+      - output/reports/t005_p10_germany_mean_report.md
+    outs:
+      - book/notebooks/02_t005_p10_germany_mean.ipynb:
+          cache: false
+      - output/images/02_t005_p10_annual_cycle.png:
+          cache: false
+      - output/images/02_t005_below_p10_per_year.png:
+          cache: false
+      - output/images/02_t005_example_cold_spell.png:
+          cache: false
+      - output/images/02_t005_source_comparison.png:
+          cache: false
+
+  # T-006: IFS ENS vs IFS Extended Range — paired RMSE on Germany-mean daily
+  # T2M from the three LOCAL read-only holdings (no downloads). Registers the
+  # holdings as read-only catalog entries (fingerprints; ADR-003 change
+  # detection via data/catalog.yaml), runs grid/input checks BEFORE any metric
+  # (L-001 rule, incl. the empirical valid-time alignment check), builds the
+  # per-init per-lead-day Germany-mean series (T-005 full-grid-equivalent
+  # weights, L-006 rule), then the paired RMSE curves + Ext-ENS difference
+  # with bootstrap uncertainty + Ext-only days 16-46 + control-vs-mean extra.
+  # Metrics and report are computed FROM THE STORED artifacts (L-005 rule).
+  # External inputs are read via wfe/paths.py at runtime (outside the repo,
+  # therefore not DVC deps — same pattern as the T-005 stage).
+  t006_ens_vs_ext_rmse:
+    cmd: uv run python pipeline/01_t006_ens_vs_ext_rmse.py
+    deps:
+      - pipeline/01_t006_ens_vs_ext_rmse.py
+      - wfe/forecast_eval.py
+      - wfe/germany_mean.py
+      - wfe/data_access.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+    outs:
+      - data/processed/t006_germany_mean_series.nc:
+          cache: false
+          persist: true
+      - data/processed/t006_paired_rmse_per_lead_day.nc:
+          cache: false
+          persist: true
+      - output/reports/t006_grid_checks.md:
+          cache: false
+          persist: true
+      - output/reports/t006_grid_checks.json:
+          cache: false
+          persist: true
+      - output/reports/t006_ens_vs_ext_report.md:
+          cache: false
+          persist: true
+
+  # T-006: analysis notebook (jupytext, executed by DVC into the book) —
+  # paired RMSE curves, Ext-ENS difference with uncertainty, Ext-only tail
+  # days 16-46, control-vs-mean, grid representativity.
+  t006_notebook:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_t006_ens_vs_ext_rmse.ipynb
+      pipeline/02_t006_ens_vs_ext_rmse.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_t006_ens_vs_ext_rmse.ipynb
+    deps:
+      - pipeline/02_t006_ens_vs_ext_rmse.py
+      - wfe/paths.py
+      - data/processed/t006_germany_mean_series.nc
+      - data/processed/t006_paired_rmse_per_lead_day.nc
+      - output/reports/t006_grid_checks.json
+      - output/reports/t006_ens_vs_ext_report.md
+    outs:
+      - book/notebooks/02_t006_ens_vs_ext_rmse.ipynb:
+          cache: false
+      - output/images/02_t006_rmse_curves_paired.png:
+          cache: false
+      - output/images/02_t006_diff_ext_minus_ens.png:
+          cache: false
+      - output/images/02_t006_ext_only_1_46.png:
+          cache: false
+      - output/images/02_t006_control_vs_mean.png:
+          cache: false
+      - output/images/02_t006_representativity.png:
+          cache: false
+
+  # T-007: protocol probe — calibrate the undocumented IFS Extended Range
+  # valid-time convention empirically (L-004) BEFORE the main download.
+  # Small budget-guarded subset (2 raw-store inits + 1 daily-store init +
+  # ERA5 truth Feb-Mar 2021); writes the decision JSON read by the download
+  # stage. Catalog-registers the probe stores with fingerprints.
+  t007_protocol_probe:
+    cmd: uv run python pipeline/01_t007_protocol_probe.py
+    deps:
+      - pipeline/01_t007_protocol_probe.py
+      - wfe/wb2_subset.py
+      - wfe/member_brier.py
+      - wfe/transfer_plan.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+    outs:
+      - data/raw/wb2_t007_protocol_probe:
+          cache: false
+          persist: true
+      - output/reports/t007_protocol_checks.json:
+          cache: false
+          persist: true
+      - output/reports/t007_protocol_checks.md:
+          cache: false
+          persist: true
+
+  # T-007: main download — member-level IFS ENS + IFS Extended Range + ERA5
+  # truth for the Germany box, pre-flight transfer plan (exact, chunk-listing
+  # based) with the strict ~10 GB budget guard BEFORE any data transfer.
+  # Scope: 22 common inits (Ext-native Mon/Thu 00 UTC 2021-02-01..2021-04-15),
+  # ENS lead days 1-15, Ext lead days 1-46, truth 2021-02-01..2021-05-30.
+  # Planned 8.300 GB (ENS 5.184 + Ext 3.079 + truth 0.037).
+  t007_download:
+    cmd: uv run python pipeline/01_t007_download.py
+    deps:
+      - pipeline/01_t007_download.py
+      - wfe/wb2_subset.py
+      - wfe/transfer_plan.py
+      - wfe/catalog.py
+      - wfe/paths.py
+      - data/catalog.yaml
+      - output/reports/t007_protocol_checks.json
+    outs:
+      - data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr:
+          cache: false
+          persist: true
+      - data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr:
+          cache: false
+          persist: true
+      - output/reports/t007_preflight_plan.json:
+          cache: false
+          persist: true
+
+  # T-007: evaluation — grid/input checks BEFORE any metric (L-001), then
+  # member-fraction Brier / reliability / BSS vs the climatological reference
+  # for both models, paired Ext-ENS comparison on common lead days 1-15 with
+  # bootstrap CIs, Ext-only tail 16-46 labeled. Report generated from the
+  # re-opened stored artifacts (L-005).
+  t007_evaluate:
+    cmd: uv run python pipeline/01_t007_evaluate.py
+    deps:
+      - pipeline/01_t007_evaluate.py
+      - wfe/member_brier.py
+      - wfe/wb2_subset.py
+      - wfe/germany_mean.py
+      - wfe/climatology.py
+      - wfe/probabilistic_metrics.py
+      - wfe/forecast_eval.py
+      - wfe/data_access.py
+      - wfe/paths.py
+      - data/catalog.yaml
+      - data/processed/t005_p10_germany_mean_daily_climatology.nc
+      - data/processed/t005_germany_mean_daily_t2m.nc
+      - data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+      - data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+      - data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+      - output/reports/t007_protocol_checks.json
+      - output/reports/t007_preflight_plan.json
+    outs:
+      - data/processed/t007_germany_mean_member_series.nc:
+          cache: false
+          persist: true
+      - data/processed/t007_brier_per_lead_day.nc:
+          cache: false
+          persist: true
+      - data/processed/t007_reliability_bins.nc:
+          cache: false
+          persist: true
+      - output/reports/t007_grid_checks.md:
+          cache: false
+          persist: true
+      - output/reports/t007_grid_checks.json:
+          cache: false
+          persist: true
+      - output/reports/t007_brier_ens_vs_ext_report.md:
+          cache: false
+          persist: true
+
+  # T-007: analysis notebook (jupytext, executed by DVC into the book) —
+  # Brier/BSS curves per lead day, reliability diagrams per lead group,
+  # paired Ext-ENS difference with bootstrap CIs, Ext-only tail labeled.
+  t007_notebook:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_t007_brier_ens_vs_ext.ipynb
+      pipeline/02_t007_brier_ens_vs_ext.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_t007_brier_ens_vs_ext.ipynb
+    deps:
+      - pipeline/02_t007_brier_ens_vs_ext.py
+      - wfe/paths.py
+      - data/processed/t007_brier_per_lead_day.nc
+      - data/processed/t007_reliability_bins.nc
+      - output/reports/t007_protocol_checks.json
+      - output/reports/t007_preflight_plan.json
+      - output/reports/t007_brier_ens_vs_ext_report.md
+    outs:
+      - book/notebooks/02_t007_brier_ens_vs_ext.ipynb:
+          cache: false
+      - output/images/02_t007_brier_per_lead_day.png:
+          cache: false
+      - output/images/02_t007_bss_per_lead_day.png:
+          cache: false
+      - output/images/02_t007_reliability.png:
+          cache: false
+      - output/images/02_t007_paired_diff.png:
+          cache: false
+
+  # T-009: ROC-AUC vs Brier score (incl. Murphy decomposition) on the STORED
+  # T-007 member-fraction probabilities — grid/input/consistency checks BEFORE
+  # any metric (L-001), then AUC per lead day (bootstrap CIs, small-sample
+  # caveat) + pooled, Murphy decomposition per lead group, head-to-head
+  # AUC/BS/BSS, labeled synthetic monotone-recalibration divergence demo, and
+  # the clearly-labeled grid-point-wise variant (different event). No
+  # downloads — all inputs are local stored artifacts.
+  t009_evaluate:
+    cmd: uv run python pipeline/01_t009_auc_vs_brier.py
+    deps:
+      - pipeline/01_t009_auc_vs_brier.py
+      - wfe/roc_auc.py
+      - wfe/member_brier.py
+      - wfe/germany_mean.py
+      - wfe/probabilistic_metrics.py
+      - wfe/forecast_eval.py
+      - wfe/data_access.py
+      - wfe/wb2_subset.py
+      - wfe/paths.py
+      - data/processed/t007_brier_per_lead_day.nc
+      - data/processed/t007_germany_mean_member_series.nc
+      - data/processed/t007_reliability_bins.nc
+      - data/processed/t005_p10_germany_mean_daily_climatology.nc
+      - data/raw/wb2_ifs_ens_t2m_members_de_2021feb_apr.zarr
+      - data/raw/wb2_ifs_ext_t2m_members_de_2021feb_apr.zarr
+      - data/raw/wb2_era5_t2m_de_2021feb_may_truth.zarr
+      - output/reports/t007_protocol_checks.json
+    outs:
+      - data/processed/t009_auc_vs_brier.nc:
+          cache: false
+          persist: true
+      - output/reports/t009_grid_checks.md:
+          cache: false
+          persist: true
+      - output/reports/t009_grid_checks.json:
+          cache: false
+          persist: true
+      - output/reports/t009_auc_vs_brier_report.md:
+          cache: false
+          persist: true
+
+  # T-009: analysis notebook (jupytext, executed by DVC into the book) —
+  # AUC per lead day with bootstrap CIs, ROC curves (pooled + single-lead-day
+  # granularity), reliability diagrams with Murphy components annotated, and
+  # the labeled synthetic divergence demo (identical AUC, different BS).
+  t009_notebook:
+    cmd: >-
+      MPLBACKEND=Agg uv run jupytext --to notebook --execute
+      --set-kernel python3
+      --output book/notebooks/02_t009_auc_vs_brier.ipynb
+      pipeline/02_t009_auc_vs_brier.py &&
+      uv run python pipeline/_strip_jupytext_metadata.py
+      book/notebooks/02_t009_auc_vs_brier.ipynb
+    deps:
+      - pipeline/02_t009_auc_vs_brier.py
+      - wfe/roc_auc.py
+      - wfe/paths.py
+      - data/processed/t009_auc_vs_brier.nc
+      - data/processed/t007_brier_per_lead_day.nc
+      - data/processed/t007_reliability_bins.nc
+      - output/reports/t009_auc_vs_brier_report.md
+    outs:
+      - book/notebooks/02_t009_auc_vs_brier.ipynb:
+          cache: false
+      - output/images/02_t009_auc_per_lead_day.png:
+          cache: false
+      - output/images/02_t009_roc_curves.png:
+          cache: false
+      - output/images/02_t009_reliability_murphy.png:
+          cache: false
+      - output/images/02_t009_divergence_demo.png:
+          cache: false

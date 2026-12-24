@@ -1,0 +1,277 @@
+{
+  "title": "T-007 grid/input checks (run BEFORE any metric)",
+  "ok": true,
+  "summaries": [],
+  "checks": [
+    {
+      "name": "box_coordinates[ens]",
+      "status": "pass",
+      "message": "lat [48.0, 49.5, 51.0, 52.5, 54.0, 55.5] lon [3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0] == T-005 native box (6x9)"
+    },
+    {
+      "name": "box_coordinates[ext]",
+      "status": "pass",
+      "message": "lat [48.0, 49.5, 51.0, 52.5, 54.0, 55.5] lon [3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0] == T-005 native box (6x9)"
+    },
+    {
+      "name": "box_coordinates[truth]",
+      "status": "pass",
+      "message": "lat [48.0, 49.5, 51.0, 52.5, 54.0, 55.5] lon [3.0, 4.5, 6.0, 7.5, 9.0, 10.5, 12.0, 13.5, 15.0] == T-005 native box (6x9)"
+    },
+    {
+      "name": "exact_join_vs_t005_holding[ens]",
+      "status": "pass",
+      "message": "de-noised (9 decimals) xarray inner+exact join keeps 6/6 lat, 9/9 lon vs the local T-005 WB2 holding (raw, noisy local coords: 1/6 lat, 6/9 lon \u2014 the documented L-001 float noise on the local holding; both sides de-noised before joining, T-005 practice)"
+    },
+    {
+      "name": "exact_join_vs_t005_holding[ext]",
+      "status": "pass",
+      "message": "de-noised (9 decimals) xarray inner+exact join keeps 6/6 lat, 9/9 lon vs the local T-005 WB2 holding (raw, noisy local coords: 1/6 lat, 6/9 lon \u2014 the documented L-001 float noise on the local holding; both sides de-noised before joining, T-005 practice)"
+    },
+    {
+      "name": "exact_join_vs_t005_holding[truth]",
+      "status": "pass",
+      "message": "de-noised (9 decimals) xarray inner+exact join keeps 6/6 lat, 9/9 lon vs the local T-005 WB2 holding (raw, noisy local coords: 1/6 lat, 6/9 lon \u2014 the documented L-001 float noise on the local holding; both sides de-noised before joining, T-005 practice)"
+    },
+    {
+      "name": "latitude_weights[ens]",
+      "status": "pass",
+      "message": "stored == full-grid-sliced == direct box weights (max |diff| vs full-grid: 0.00e+00, vs direct: 0.00e+00)"
+    },
+    {
+      "name": "latitude_weights[ext]",
+      "status": "pass",
+      "message": "stored == full-grid-sliced == direct box weights (max |diff| vs full-grid: 0.00e+00, vs direct: 0.00e+00)"
+    },
+    {
+      "name": "latitude_weights[truth]",
+      "status": "pass",
+      "message": "stored == full-grid-sliced == direct box weights (max |diff| vs full-grid: 0.00e+00, vs direct: 0.00e+00)"
+    },
+    {
+      "name": "units[ens]",
+      "status": "pass",
+      "message": "2m_temperature units 'K' -> K (to_kelvin loud)"
+    },
+    {
+      "name": "units[ext]",
+      "status": "pass",
+      "message": "2m_temperature units 'K' -> K (to_kelvin loud)"
+    },
+    {
+      "name": "units[truth]",
+      "status": "pass",
+      "message": "2m_temperature units 'K' -> K (to_kelvin loud)"
+    },
+    {
+      "name": "members[ens]",
+      "status": "pass",
+      "message": "number dim n=50, values 1..50 (expect 50 members, 1..50)"
+    },
+    {
+      "name": "members[ext]",
+      "status": "pass",
+      "message": "number dim n=50, values 1..50 (expect 50 members, 1..50)"
+    },
+    {
+      "name": "lead_convention[ens]",
+      "status": "pass",
+      "message": "ENS leads 0..360 h step [6] (units attr 'hours') \u2014 expect 0..360 h 6-hourly"
+    },
+    {
+      "name": "lead_convention[ext]",
+      "status": "pass",
+      "message": "Ext leads 1..46 days (units attr 'days') \u2014 expect 1..46 days per the protocol decision (store 'raw')"
+    },
+    {
+      "name": "protocol_decision_present",
+      "status": "pass",
+      "message": "valid_day_offset_days = -1 (lead L (days) covers the UTC calendar day init + (L-1) \u2014 the native 24 h mean ENDS at the store valid_time label init + L days (candidate 'ending', decided by RMSE vs ERA5 truth))"
+    },
+    {
+      "name": "init_sets_identical",
+      "status": "pass",
+      "message": "ENS 22 inits == Ext 22 inits, all 00 UTC: True (2021-02-01 .. 2021-04-15)"
+    },
+    {
+      "name": "valid_days_match_on_common_leads",
+      "status": "pass",
+      "message": "ENS valid day (init+L-1) == Ext valid day (init+L-1) on lead days 1-15: True \u2014 a wrong Ext offset would break this loudly"
+    },
+    {
+      "name": "truth_consistency_vs_t005_series",
+      "status": "pass",
+      "message": "ERA5-subset Germany-mean daily vs local T-005 wb2_native_daily on 119 overlap days: max |diff| 1.137e-13 K (tol 0.01 K) \u2014 pins truth <-> p10-threshold consistency"
+    },
+    {
+      "name": "ens_alignment_reverified",
+      "status": "pass",
+      "message": "ENS lead-day alignment vs truth (days 1-10 RMSE): {'t006_init_plus_L_minus_1': 1.1690640363433449, 'shifted_init_plus_L': 1.4900440466884022} -> pick 't006_init_plus_L_minus_1' (expect 't006_init_plus_L_minus_1')"
+    },
+    {
+      "name": "ext_alignment_reverified",
+      "status": "pass",
+      "message": "Ext lead-day alignment vs truth (days 1-10 RMSE): {'decision_offset_-1': 1.14857426235878, 'shifted_offset_+0': 1.4835979158229122} -> pick 'decision_offset_-1' (expect 'decision_offset_-1')"
+    },
+    {
+      "name": "p10_lookup_complete",
+      "status": "pass",
+      "message": "p10 thresholds looked up for all 1342 (init, lead day) valid days, no NaN"
+    },
+    {
+      "name": "truth_coverage_complete",
+      "status": "pass",
+      "message": "all valid days present in the truth daily series; missing: []"
+    },
+    {
+      "name": "reference_frequency_curve",
+      "status": "pass",
+      "message": "per-day-of-year climatological event frequency from the T-005 1991-2020 window: min 0.1000 max 0.1250 mean 0.1001, n samples per doy min 8"
+    }
+  ],
+  "notes": [],
+  "alignment_evidence": {
+    "ens_rmse_days_1_10": {
+      "t006_init_plus_L_minus_1": 1.1690640363433449,
+      "shifted_init_plus_L": 1.4900440466884022
+    },
+    "ext_rmse_days_1_10": {
+      "decision_offset_-1": 1.14857426235878,
+      "shifted_offset_+0": 1.4835979158229122
+    },
+    "ens_per_lead_day": {
+      "t006_init_plus_L_minus_1": {
+        "1": 0.29681225458309257,
+        "2": 0.4627329103096081,
+        "3": 0.5885523804986762,
+        "4": 0.6324106460964142,
+        "5": 0.7699821245937641,
+        "6": 1.2570406992173924,
+        "7": 1.741908673380159,
+        "8": 2.0626455074842576,
+        "9": 2.722983451818413,
+        "10": 3.1320385627321556,
+        "11": 3.1817024149302715,
+        "12": 3.0911407123978547,
+        "13": 3.5726586905969215,
+        "14": 3.684900282004396,
+        "15": 3.6269914085951553
+      },
+      "shifted_init_plus_L": {
+        "1": 1.9226158609454223,
+        "2": 1.3256491097454608,
+        "3": 1.5627131629390725,
+        "4": 2.0621524769261006,
+        "5": 2.0581005612183785,
+        "6": 2.123611145239467,
+        "7": 2.228710606912617,
+        "8": 2.7760411570295287,
+        "9": 3.0958774145885997,
+        "10": 3.04684111517085,
+        "11": 3.029959695307715,
+        "12": 3.596120527151937,
+        "13": 3.7020951755436107,
+        "14": 3.5526978078565477,
+        "15": 3.6633872149957227
+      }
+    },
+    "ext_per_lead_day": {
+      "decision_offset_-1": {
+        "1": 0.36869137538898283,
+        "2": 0.338849430993686,
+        "3": 0.46824821316458576,
+        "4": 0.5160502429601967,
+        "5": 0.7080610759705817,
+        "6": 1.2048945555375228,
+        "7": 1.688937527473244,
+        "8": 2.037486929308299,
+        "9": 2.7251831558976485,
+        "10": 3.1358258548354123,
+        "11": 3.1817812017903377,
+        "12": 3.1069447828951176,
+        "13": 3.5912520528902427,
+        "14": 3.6886979845023915,
+        "15": 3.6265283315223598,
+        "16": 3.566381254323822,
+        "17": 3.67080513114266,
+        "18": 3.505613325435414,
+        "19": 3.26599245177112,
+        "20": 3.4689843105039277,
+        "21": 3.5499077495458966,
+        "22": 3.491597965596631,
+        "23": 3.1627312319176544,
+        "24": 3.0652539135363805,
+        "25": 3.0693266771577,
+        "26": 2.7370245718806667,
+        "27": 2.364040624024911,
+        "28": 2.5848571814662624,
+        "29": 3.0980707761566517,
+        "30": 2.7971905923145313,
+        "31": 2.6322257081159988,
+        "32": 2.6333779910369657,
+        "33": 2.5147999438757496,
+        "34": 2.3928669444848216,
+        "35": 2.485077971003019,
+        "36": 2.7972101913080083,
+        "37": 2.5061364219044133,
+        "38": 2.3613453744126085,
+        "39": 2.279224740323933,
+        "40": 2.3985070432085878,
+        "41": 2.4529510480207506,
+        "42": 2.788783048496252,
+        "43": 2.905903475290855,
+        "44": 2.6955286807577825,
+        "45": 2.551619859560137,
+        "46": 2.4290389038417
+      },
+      "shifted_offset_+0": {
+        "1": 1.9379540087167728,
+        "2": 1.2505277321444064,
+        "3": 1.5255017341523818,
+        "4": 2.0759746717669274,
+        "5": 2.0513416357710272,
+        "6": 2.0782497962295765,
+        "7": 2.1852861081066477,
+        "8": 2.76719576972908,
+        "9": 3.0944621191588033,
+        "10": 3.0441341825652697,
+        "11": 3.040850871331344,
+        "12": 3.6108926888486965,
+        "13": 3.701895264036547,
+        "14": 3.549654746543604,
+        "15": 3.6667540322315793,
+        "16": 3.695175451196568,
+        "17": 3.462291384606141,
+        "18": 3.186146634130525,
+        "19": 3.4508598048393493,
+        "20": 3.6314687405093746,
+        "21": 3.610908320798351,
+        "22": 3.244232584341692,
+        "23": 3.12458363507398,
+        "24": 3.0754281409775657,
+        "25": 2.700206555490825,
+        "26": 2.2891331347089614,
+        "27": 2.550796875455682,
+        "28": 3.0177467135604736,
+        "29": 2.80823209419308,
+        "30": 2.63714833515437,
+        "31": 2.611570972190606,
+        "32": 2.4423530350957368,
+        "33": 2.300419054743972,
+        "34": 2.481368320506043,
+        "35": 2.8760863053399497,
+        "36": 2.4978095416514,
+        "37": 2.3015260832917432,
+        "38": 2.2979224247937453,
+        "39": 2.348315208066097,
+        "40": 2.381513756960631,
+        "41": 2.739975734692816,
+        "42": 2.917422463226899,
+        "43": 2.670530890713959,
+        "44": 2.520305024358742,
+        "45": 2.4641124174077595,
+        "46": 2.546404172169923
+      }
+    }
+  }
+}

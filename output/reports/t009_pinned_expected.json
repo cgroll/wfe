@@ -1,0 +1,129 @@
+{
+  "description": "Pinned T-009 headline numbers from data/processed/t009_auc_vs_brier.nc (implementer run 2026-12-24, pipeline/01_t009_auc_vs_brier.py; follow-ups: zero-width CI caveat, base-rate probe, calibrating demo variant, auditable rank-agreement statistic with documented sign/tie rule, per-segment event ranges). Regression pin: tests/test_t009_roc_auc.py::test_pinned_stored_results_match_expected (1e-12 rel / 1e-15 abs).",
+  "scalars": {
+    "rank_agree_count": 7
+  },
+  "by_dim": {
+    "pooled_auc": {
+      "pool": {
+        "ens:days 1-15": 0.9002925281372404,
+        "ext:days 1-15": 0.9000942039763994,
+        "ext:days 16-46": 0.5861235119047619,
+        "ext:days 1-46": 0.7156661561262373
+      }
+    },
+    "auc_ens": {
+      "lead_day_ens": {
+        "1": 0.9895833333333334,
+        "5": 0.9764705882352941,
+        "9": 0.7395833333333334,
+        "15": 0.6354166666666666
+      }
+    },
+    "auc_ext": {
+      "lead_day_ext": {
+        "1": 0.9895833333333334,
+        "15": 0.6302083333333334,
+        "16": 0.4411764705882353,
+        "30": 0.21875,
+        "46": 0.6619047619047619
+      }
+    },
+    "murphy_rel": {
+      "lead_group": {
+        "ens:days 1-15 (all)": 0.03748862302680485,
+        "ext:days 1-46 (all)": 0.014832067720791205
+      }
+    },
+    "murphy_res": {
+      "lead_group": {
+        "ens:days 1-15 (all)": 0.11186978005159823,
+        "ext:days 1-46 (all)": 0.03958616167632871
+      }
+    },
+    "gp_pooled_auc": {
+      "gp_pool": {
+        "ens:days 1-15": 0.9158638641170312,
+        "ext:days 1-46": 0.7950301374246671
+      }
+    },
+    "demo_auc": {
+      "demo_case": {
+        "ens_days_1_15:identity": 0.9002925281372404,
+        "ens_days_1_15:square": 0.9002925281372404,
+        "ens_days_1_15:pow0.8_calibrating": 0.9002925281372404,
+        "ens_days_1_15:constant_base_rate": 0.5
+      }
+    },
+    "demo_bs": {
+      "demo_case": {
+        "ens_days_1_15:identity": 0.11082545454545455,
+        "ens_days_1_15:square": 0.1309068504242424,
+        "ens_days_1_15:pow0.8_calibrating": 0.10962414975082926,
+        "ens_days_1_15:constant_base_rate": 0.18520661157024795
+      }
+    },
+    "br_probe_auc_mean": {
+      "fixed": {
+        "br_pool": "ens_days_1_15"
+      },
+      "dims": {
+        "br_level": {
+          "1.0": 0.9002925281372404,
+          "0.5": 0.9058674698795182,
+          "0.25": 0.8974176706827309
+        }
+      }
+    },
+    "br_probe_bs_mean": {
+      "fixed": {
+        "br_pool": "ens_days_1_15"
+      },
+      "dims": {
+        "br_level": {
+          "1.0": 0.11082545454545455,
+          "0.5": 0.08184337716262975,
+          "0.25": 0.06869561338289962
+        }
+      }
+    },
+    "rank_agree": {
+      "lead_day_common": {
+        "1": 0.0,
+        "2": 1.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 0.0,
+        "6": 0.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 1.0,
+        "13": 0.0,
+        "14": 1.0,
+        "15": 1.0
+      }
+    },
+    "rank_sign_auc": {
+      "lead_day_common": {
+        "1": 0.0,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 0.0,
+        "6": 0.0,
+        "7": 1.0,
+        "8": -1.0,
+        "9": 1.0,
+        "10": 0.0,
+        "11": 1.0,
+        "12": -1.0,
+        "13": 1.0,
+        "14": -1.0,
+        "15": -1.0
+      }
+    }
+  }
+}

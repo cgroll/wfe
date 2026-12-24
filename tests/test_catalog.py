@@ -29,14 +29,19 @@ import xarray as xr
 from wfe.catalog import (
     CatalogError,
     compute_fingerprint,
+    external_source_path,
     get_entry,
+    get_external_entry,
     get_path,
     list_datasets,
+    list_external_datasets,
     load_catalog,
     refresh_checksum,
     register_dataset,
+    register_external_dataset,
     resolve,
     verify_checksum,
+    verify_external_checksum,
     zarr_fingerprint,
 )
 from wfe.catalog_sync import (
@@ -580,3 +585,121 @@ def test_saved_catalog_has_header_and_schema_version(project: Path):
     assert "datasets:" in text
     # round-trip: load what was saved
     assert list_datasets(root=project) == ["f"]
+
+
+# --------------------------------------------------------------------------- #
+# Hardened inside-root guard (review follow-up on T-006)                        #
+# --------------------------------------------------------------------------- #
+
+
+def test_register_rejects_relative_parent_escape(project: Path, tmp_path: Path):
+    """A relative '../' path must NOT bypass the outside-root guard (it used to)."""
+    outside = tmp_path / "elsewhere" / "data.nc"
+    outside.parent.mkdir(parents=True)
+    outside.write_bytes(b"x")
+    with pytest.raises(CatalogError, match="outside the project root"):
+        register_dataset("bad", local_path="../elsewhere/data.nc", root=project)
+
+
+def test_register_rejects_nested_relative_escape(project: Path):
+    with pytest.raises(CatalogError, match="outside the project root"):
+        register_dataset("bad", local_path="data/../../outside.nc", root=project)
+    with pytest.raises(CatalogError, match="outside the project root"):
+        register_dataset("bad", local_path="./../outside.nc", root=project)
+
+
+def test_register_rejects_symlink_escape(project: Path, tmp_path: Path):
+    """A symlink inside the root pointing outside must be caught by resolving."""
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    (outside / "data.nc").write_bytes(b"x")
+    link = project / "data" / "link.nc"
+    link.parent.mkdir(parents=True)
+    link.symlink_to(outside / "data.nc")
+    with pytest.raises(CatalogError, match="outside the project root"):
+        register_dataset("bad", local_path="data/link.nc", root=project)
+
+
+def test_register_relative_inside_root_still_works(project: Path):
+    """The hardened guard must not reject legitimate repo-relative paths."""
+    data = project / "data" / "raw" / "file.nc"
+    data.parent.mkdir(parents=True)
+    data.write_bytes(b"bytes")
+    entry = register_dataset("f", local_path="data/raw/file.nc", root=project)
+    assert entry["local_path"] == "data/raw/file.nc"
+    entry2 = register_dataset("g", local_path="./data/raw/../raw/file.nc", root=project)
+    assert entry2["local_path"] == "data/raw/file.nc"  # normalized through resolve()
+
+
+# --------------------------------------------------------------------------- #
+# External read-only references (outside-root holdings, T-006)                  #
+# --------------------------------------------------------------------------- #
+
+
+def test_register_external_dataset_read_only_reference(project: Path, tmp_path: Path):
+    """Outside-root holdings are registered read-only, with NO local_path."""
+    outside = tmp_path / "sibling" / "holding"
+    outside.mkdir(parents=True)
+    (outside / "a.nc").write_bytes(b"aaa")
+    (outside / "b.nc").write_bytes(b"bbb")
+    rel = os.path.relpath(outside, project)
+    entry = register_external_dataset("ext_holdings", source_path=rel, root=project,
+                                      description="read-only sibling holding")
+    assert entry["read_only"] is True
+    assert "local_path" not in entry and "cloud_path" not in entry  # no write semantics
+    assert entry["hash_method"] == "directory"
+    assert entry["sha256"] == compute_fingerprint(outside).sha256
+    assert verify_external_checksum("ext_holdings", root=project)
+    assert external_source_path(entry, root=project) == outside.resolve()
+    # external entries are invisible to the regular dataset operations
+    assert "ext_holdings" in list_external_datasets(root=project)
+    assert "ext_holdings" not in list_datasets(root=project)
+    with pytest.raises(CatalogError):
+        get_entry("ext_holdings", root=project)
+    # idempotent: no rewrite when nothing changed
+    before = catalog_of(project).read_bytes()
+    register_external_dataset("ext_holdings", source_path=rel, root=project,
+                              description="read-only sibling holding")
+    assert catalog_of(project).read_bytes() == before
+
+
+def test_register_external_refuses_inside_root(project: Path):
+    """Project-internal data must go through register_dataset, not external."""
+    data = project / "data" / "raw" / "file.nc"
+    data.parent.mkdir(parents=True)
+    data.write_bytes(b"bytes")
+    with pytest.raises(CatalogError, match="INSIDE the project root"):
+        register_external_dataset("bad", source_path="data/raw/file.nc", root=project)
+    with pytest.raises(CatalogError, match="INSIDE the project root"):
+        register_external_dataset("bad", source_path=data, root=project)
+
+
+def test_external_checksum_detects_change(project: Path, tmp_path: Path):
+    outside = tmp_path / "sibling"
+    outside.mkdir()
+    target = outside / "a.nc"
+    target.write_bytes(b"v1")
+    register_external_dataset("ext", source_path=os.path.relpath(outside, project), root=project)
+    assert verify_external_checksum("ext", root=project)
+    target.write_bytes(b"v2-changed")
+    assert not verify_external_checksum("ext", root=project)
+
+
+def test_external_unknown_name_raises(project: Path):
+    with pytest.raises(CatalogError, match="unknown external dataset"):
+        get_external_entry("nope", root=project)
+    assert list_external_datasets(root=project) == []
+
+
+def test_catalog_roundtrip_with_external_section(project: Path, tmp_path: Path):
+    """load/save preserves the external_datasets section; invalid shape raises."""
+    outside = tmp_path / "sibling"
+    outside.mkdir()
+    (outside / "a.nc").write_bytes(b"x")
+    register_external_dataset("ext", source_path=os.path.relpath(outside, project), root=project)
+    loaded = load_catalog(root=project)
+    assert "ext" in loaded["external_datasets"]
+    # invalid shape (list instead of mapping) must raise CatalogError, not parse silently
+    catalog_of(project).write_text("schema_version: 1\ndatasets: {}\nexternal_datasets: []\n")
+    with pytest.raises(CatalogError, match="external_datasets"):
+        load_catalog(root=project)

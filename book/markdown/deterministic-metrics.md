@@ -73,3 +73,60 @@ climatology is passed as a dataset and selected per valid time via
 `dayofyear`/`hour`. Warning: WB2 does **not** spatially align the climatology
 with the forecast — mismatched coordinates (see the longitude bug in
 `sibling-project-a`, learning L-001) cause silent inner joins.
+
+## Worked example: paired RMSE comparison of two forecast products (T-006)
+
+Ticket T-006 compares **IFS ENS** (15-day ensemble) against **IFS Extended
+Range** (46-day sub-seasonal product) on Germany-mean daily T2M, using RMSE —
+the metric above — in its *paired* form. The full analysis is the executable
+notebook `02_t006_ens_vs_ext_rmse` (Analysis section) with the written report
+`output/reports/t006_ens_vs_ext_report.md`; this section teaches the method
+and the pitfalls that mattered.
+
+**Setup.** Both models are evaluated against the same ERA5 truth on
+*identical (init, valid-time) samples* — the common init days of the two
+holdings (1232 inits, 2022-03..2026-06). "Paired" means every error pair
+(ENS error, Ext error) shares init and valid day, so the *difference* of the
+two RMSE curves can be bootstrapped over inits directly (paired bootstrap;
+calendar-month blocks because consecutive inits share valid times).
+
+**Pitfall 1 — valid-time alignment of daily-mean products.** The Ext holding
+stores t2m as the native S2S product "24 h mean *ending at* lead 24·L h", i.e.
+the mean of UTC day `init + L − 1`, while the ENS holding is instantaneous.
+Guessing the alignment shifts every comparison by a day. It was verified
+*empirically before any metric* (grid checks): the candidate alignment with
+the clear RMSE minimum against ERA5 wins (0.65 K vs 1.5 K for the ±1 day
+alternatives). Rule: value-based convention checks beat documentation.
+
+**Pitfall 2 — different grids.** ENS/ERA5 use a 35×37 (0.25°) grid, Ext a
+6×7 (1.5°) grid. Comparing grid-point-wise is impossible; comparing
+*Germany-mean series* (area-weighted, full-grid-equivalent cell-area weights
+— learning L-006) makes them comparable, but the two "Germany means" are not
+the same quantity: the coarse-minus-fine truth difference has a measurable
+bias/RMSE (stored in the T-006 artifacts). The analysis therefore reports
+*both* evaluations: the headline one (each model's native mean vs the same
+fine-grid truth — what a user of the product sees) and an identical-grid
+sensitivity (both models aggregated on the same 6×7 points vs the coarse
+truth — what removes grid representativity and leaves a **model/product
+difference**: temporal sampling (the stored 8-step-vs-4-step ENS sensitivity
+alone is mean |Δ| 0.128 K, larger than the +0.04 K same-grid residual),
+ensemble size (51 vs 101 members) and model configuration are still bundled).
+At day 1 these two evaluations disagree strongly (the headline gap is mostly
+representativity); at days 2–15 the representativity residual partly cancels
+the small same-grid model/product difference. Never read a cross-grid RMSE
+difference as a model difference without quantifying the grid residual — and
+never read an identical-grid difference as pure model physics either.
+
+**Pitfall 3 — what the ensemble mean adds.** The control-vs-mean extra shows
+the value-add (RMSE(control) − RMSE(mean)) is *negative* at the shortest
+leads (averaging smears still-predictable detail) and grows to ≈ +1 K by day
+15 — read value-add per lead day, not as a single number.
+
+**Result summary (numbers verified against the stored artifacts):** Ext is
+significantly worse at day 1 in the headline evaluation (Δ ≈ +0.21 K), mostly
+grid representativity; on identical grids Ext is consistently slightly worse
+(≈ +0.04 K, significant on most of days 1–15) — a model/product difference,
+not pure model physics (temporal sampling, ensemble size and configuration
+remain bundled); days 2–15 show no significant headline difference (day 15 is
+marginally significant, Ext better); days 16–46 have no ENS counterpart
+(Ext-only RMSE grows to ≈ 3 K, flattening from ~day 25).

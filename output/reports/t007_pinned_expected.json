@@ -1,0 +1,32 @@
+{
+  "description": "Pinned T-007 headline numbers from data/processed/t007_brier_per_lead_day.nc (implementer run 2026-12-24, pipeline/01_t007_evaluate.py). Regression pin: tests/test_t007_member_brier.py::test_pinned_stored_results_match_expected (1e-12 rel / 1e-15 abs).",
+  "per_lead": {
+    "brier_ens": {
+      "1": 0.04174545454545454,
+      "5": 0.06165454545454547,
+      "15": 0.20458181818181817
+    },
+    "brier_ext": {
+      "1": 0.057509090909090906,
+      "16": 0.18963636363636366,
+      "46": 0.20336363636363633
+    },
+    "bss_ens": {
+      "1": 0.8170517928286853,
+      "15": 0.10342629482071708
+    },
+    "bss_ext": {
+      "1": 0.7479681274900399,
+      "46": 0.2312714776632302
+    },
+    "base_rate_ens": {
+      "1": 0.2727272727272727,
+      "15": 0.2727272727272727
+    },
+    "diff_brier_ext_minus_ens": {
+      "1": 0.01576363636363637,
+      "15": 1.8181818181861598e-05
+    }
+  },
+  "attrs": {}
+}
