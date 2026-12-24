@@ -18,8 +18,10 @@ ADR-003 (DVC tracks catalog entry + SHA256, not data; hash change triggers
 metric. Book pages: `project-overview.md` (dashboard style per user feedback),
 `data-catalog-explained.md`. Teacher agent iterated 4× on user communication.
 
-**In flight:** T-010 (Teacher explainer: Brier vs AUC with real data) with
-teacher agent. **Done since last commit:** M2 complete (T-005/T-006/T-007,
+**In flight:** none. **Checkpoint committed: `bb1e1a9` (2026-12-24)** —
+M2 (Germany use cases) + M3 groundwork (T-009 AUC vs Brier, T-010 Teacher
+explainer). Working tree clean except ignored data/scratch. Next: M3 own-metric
+design (with user) or T-008 (offline evaluation stages, drafted). **Done since last commit:** M2 complete (T-005/T-006/T-007,
 learnings L-006..L-008) + T-009 (ROC-AUC vs Brier head-to-head on real data:
 pooled AUC 0.900 both models days 1-15, Ext tail 0.586; Murphy BS 0.1108 =
 REL 0.0375 - RES 0.1119 + UNC 0.1852; divergence demo AUC invariant at
@@ -80,14 +82,14 @@ members (control/mean/std only) → member-based scores need WB2.
   `wfe/regions.py`, `wfe/wb2_metrics.py`. Learning L-004 (final, Archivist).
 
 ## Next
-1. **Commit decision:** T-005..T-007 + M2 roadmap + learnings L-006..L-008
-   are uncommitted (M1 commit 3d84ee4 is the baseline). Commit on user request.
-2. **M3 (own metric):** specify with user — direct inputs: T-004 ranking
+1. **M3 (own metric):** specify with user — inputs ready: T-004 ranking
    reversal (raw BS vs BSS), T-006 representativity decomposition, T-007
-   indistinguishability result.
-3. **T-008 (drafted):** remove hard network dependency from evaluation
-   stages (offline reproduce) — from T-007 review.
-4. Fix the open longitude bug in `sibling-project-a` (separate task).
+   indistinguishability, T-009 AUC-vs-Brier evidence (calibration blindness,
+   base-rate independence, Murphy bridge) + T-010 teaching chapter.
+2. **T-008 (drafted):** offline evaluation stages (sidecar metadata).
+3. Fix the open longitude bug in `sibling-project-a` (separate task).
+4. Commits so far: `41a4e83` template → `3d84ee4` M1 → `bb1e1a9` M2 +
+   M3 groundwork. Push only on user request (no remote configured).
 
 ## Open decisions
 | Question | Working assumption | Verify by |
