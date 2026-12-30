@@ -18,7 +18,7 @@ stream: main
 ## Context
 User question (2026-12-23): evaluate IFS Extended Range against IFS ENS with
 an existing metric and check whether Ext deviates from ENS. Extended Range
-(sub-seasonal, weeks 3–6) is the sub-seasonal product.
+(weeks 3–6) is the product of interest for longer lead times.
 
 **Local data (read-only, no downloads — primary basis):**
 - IFS ENS DE: `external://ifs_ens_de` (sibling-project-b),

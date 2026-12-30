@@ -14,6 +14,6 @@
   (public WB climatology is means only — gap noted in data-inventory.md) and
   needs member-level IFS ENS data (not the ens-mean store used in T-003).
 - **Revisit when:** the sensitivity run shows the absolute threshold is more
-  appropriate for the target use cases (e.g. some applications care about
+  appropriate for the target use cases (e.g. some downstream applications care about
   absolute frost, not local anomalies) — then record a new decision and
   update this one.

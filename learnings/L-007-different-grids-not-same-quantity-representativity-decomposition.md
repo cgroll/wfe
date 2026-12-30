@@ -40,8 +40,8 @@ full-grid-equivalent cell-area weights and comparing the resulting
 Germany-mean daily T2M **series** makes the two models comparable, so the
 paired RMSE difference Ext − ENS per lead day measures the model/product
 difference. We wanted to test this because the user asked whether and where
-IFS Extended Range deviates from IFS ENS — Ext (weeks 3–6) is the
-sub-seasonal product. Success criterion (written before building,
+IFS Extended Range deviates from IFS ENS — Ext is the product of interest for
+weeks 3–6. Success criterion (written before building,
 T-006): paired RMSE-per-lead-day curves on identical (init, valid-day)
 samples with an uncertainty-backed statement of where Ext deviates from ENS
 (days 1–15) and an Ext-only skill curve for days 16–46; all grid-checked, all
