@@ -65,8 +65,8 @@ Implemented by implementer agent + CA; independently security-reviewed
 repo-relative/`external://` paths; private sibling names neutralized
 (sibling-project-a..i); notebook machine metadata stripped; cloud-path
 username generalized; application-domain wording neutralized. History
-rewritten with git filter-repo (replace-text + mailmap): author identity now
-`cgroll <cgroll@users.noreply.github.com>` throughout. Final scans over the
+rewritten with git filter-repo (replace-text + mailmap): author identity
+sanitized to a GitHub noreply address throughout. Final scans over the
 complete history and working tree clean; 283/283 tests green; local runs
 verified via the local config. Pushed to the public repo `cgroll/wfe` after
 user approval; a pre-existing unrelated private repo of the same original
