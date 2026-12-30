@@ -31,6 +31,11 @@ data/cloud/*
 # Secrets
 .env
 
+# Local machine-specific config: real absolute paths of the read-only
+# external holdings (structure template: wfe/external_paths.example.yaml).
+# Gitignored so local paths never enter the repo.
+*.local.yaml
+
 # OS
 **/.DS_Store
 Thumbs.db

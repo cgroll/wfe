@@ -13,7 +13,7 @@
 #
 # Every evaluation dataset in this project passes through one checked access
 # path (`wfe/data_access.py`) before any metric is computed. The reason is
-# learning **L-001**: in the predecessor project `sibling-project-a`, a missing
+# learning **L-001**: in the predecessor prototype (sibling-project-a), a missing
 # longitude normalization (0–360 vs −180–180) plus float-exact inner joins left
 # the ACC on **19 of 37 longitudes** — silently. xarray arithmetic aligns on
 # shared coordinates with an *inner, float-exact* join; mismatched coordinates
@@ -96,7 +96,8 @@ for c in fixed.checks:
 # %% [markdown]
 # ## 3. L-001 reproduced on the old climatology artifact
 #
-# The old `sibling-project-a` Europe artifacts: the forecast was normalized
+# The old predecessor-prototype (sibling-project-a) Europe artifacts: the forecast was
+# normalized
 # (−12..42, clean floats), the climatology was not (0..42, noisy floats like
 # `7.499999999999999`). The check must fail loudly — and the exact-join
 # simulation reproduces the ACC-on-19/37 failure mode:
@@ -146,7 +147,8 @@ plt.show()
 # %% [markdown]
 # ```{figure} ../../output/images/02_l001_longitude_join_loss.png
 # :name: fig-02-l001-join-loss
-# The L-001 failure mode reproduced on the old `sibling-project-a` artifacts:
+# The L-001 failure mode reproduced on the old predecessor-prototype (sibling-project-a)
+# artifacts:
 # the float-exact inner join keeps only 19 of the 37 forecast longitudes
 # (green). 8 western longitudes are missing from the climatology entirely
 # (missing 0–360 → −180–180 normalization), 10 more are lost to float noise

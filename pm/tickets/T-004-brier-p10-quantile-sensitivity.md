@@ -40,7 +40,7 @@ family.
 - **Quantile climatology:** compute p10 of T2M from WB2 ERA5 (partial Zarr
   reads, europe box) over a stated climatology window (proposal: 1991–2020,
   WMO standard; daily values to keep it small). Register as its own catalog
-  entry with fingerprint. Methodology template: `sibling-project-d`.
+  entry with fingerprint. Methodology template: sibling-project-d.
 - **Absolute threshold for sensitivity run:** T2M < 273.15 K (frost).
 
 ## Scope refinement (2026-12-23, CA decision after implementer pre-flight)

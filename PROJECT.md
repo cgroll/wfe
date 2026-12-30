@@ -87,7 +87,8 @@ members (control/mean/std only) → member-based scores need WB2.
    indistinguishability, T-009 AUC-vs-Brier evidence (calibration blindness,
    base-rate independence, Murphy bridge) + T-010 teaching chapter.
 2. **T-008 (drafted):** offline evaluation stages (sidecar metadata).
-3. Fix the open longitude bug in `sibling-project-a` (separate task).
+3. Fix the open longitude bug in the predecessor prototype (sibling-project-a;
+   separate task outside this repo).
 4. Commits so far: `41a4e83` template → `3d84ee4` M1 → `bb1e1a9` M2 +
    M3 groundwork. Push only on user request (no remote configured).
 
@@ -96,7 +97,7 @@ members (control/mean/std only) → member-based scores need WB2.
 |---|---|---|
 | Event definition for Brier metrics: absolute threshold vs. climatological quantile | **resolved 2026-12-23 (D-001):** climatological p10 quantile of T2M + sensitivity run with absolute threshold built into T-004 | T-004 done: raw BS favors p10, BSS favors frost — revisit clause evidence exists; decision unchanged pending user review |
 | Region definitions: own bounding boxes vs. WB2 regions | **resolved 2026-12-23 (T-003):** adopt WB2 regions (`wfe/regions.py`); 12 public boxes + 5 empirically calibrated boxes + boolean `lsm>0` land mask, all matching the published reference at ~1e-15 | done — see `output/reports/wb2_replication_report.md` |
-| Longitude bug in `sibling-project-a` (ACC on 19/37 longitudes) | separate fix task outside this repo | re-run Pangu-2022 comparison after fix |
+| Longitude bug in the predecessor prototype (sibling-project-a; ACC on 19/37 longitudes) | separate fix task outside this repo | re-run Pangu-2022 comparison after fix |
 | Init-time set behind published WB2 reference files | **resolved for ens_mean_vs_era5_240x121_2022.nc (T-003):** 698 inits 2022-01-01 00:00..2022-12-15 12:00 (calibrated, 1.6e-14); other files unverified | re-run EXP-003 scan per reference file |
 
 ## Waiting on the user
@@ -105,8 +106,9 @@ members (control/mean/std only) → member-based scores need WB2.
 
 ## Lessons Learned (dated, append only)
 - **2026-12-23 — L-001:** xarray arithmetic joins inner and float-exact;
-  mismatched grid coordinates disappear silently. In `sibling-project-a` the
-  ACC ran on 19/37 longitudes (missing normalization + float noise).
+  mismatched grid coordinates disappear silently. In the predecessor
+  prototype (sibling-project-a) the ACC ran on 19/37 longitudes (missing
+  normalization + float noise).
   Consequence: grid assertions before every evaluation (T-001).
 - **2026-12-23 — L-002:** `allclose` is not enough for grid safety — float
   noise passes tolerance checks while the exact inner join silently drops

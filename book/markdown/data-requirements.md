@@ -61,8 +61,8 @@ Practical consequences:
 (240×121, "equiangular with poles", conservatively remapped) — **no
 regridding needed**, only regional subsets.
 
-**The traps** (all really occurred in the `sibling-project-a` project;
-recorded as learning L-001):
+**The traps** (all really occurred in the predecessor prototype
+(sibling-project-a); recorded as learning L-001):
 
 1. **Longitude convention:** GCS stores use 0..360°, configs often
    −180..180°. Normalizing only some datasets silently cuts regions
@@ -70,7 +70,7 @@ recorded as learning L-001):
 2. **Float precision:** the same nominal coordinate can be stored differently
    in different stores (`7.5` vs `7.499999999999999`). xarray joins
    **inner and exact** on arithmetic → coordinates that are not bitwise equal
-   disappear **silently**. In the `sibling-project-a` ACC only 19 of 37
+   disappear **silently**. In the predecessor prototype's ACC only 19 of 37
    longitudes survived this way.
 3. **Ensemble dimension:** named `sample` (GenCast) or `number` (IFS ENS).
 4. **Latitude weights:** for regional subsets, area weights must be computed
@@ -86,6 +86,7 @@ corrupting. **Implemented in T-001** as the single checked access path
 `allclose` misses, and `assert_grid` raises `GridMismatchError` in any
 evaluation stage. DVC stage `check_data_access` writes the report to
 `output/reports/grid_check_report.md` and reproduces the L-001 failure mode
-(19 of 37 longitudes) on the old `sibling-project-a` climatology artifact;
+(19 of 37 longitudes) on the old predecessor-prototype (sibling-project-a)
+climatology artifact;
 the notebook [Grid checks in action](../notebooks/02_grid_checks.ipynb) shows
 the checks running on real data. Tests: `uv run pytest tests/ -v`.

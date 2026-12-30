@@ -1,6 +1,6 @@
 # Grid consistency check report
 
-Generated: 2026-12-23 16:59 UTC by `pipeline/01_check_data_access.py` (DVC stage `check_data_access`, ticket T-001).
+Generated: 2026-12-30 13:37 UTC by `pipeline/01_check_data_access.py` (DVC stage `check_data_access`, ticket T-001).
 
 Every evaluation dataset must pass through this checked access path (`wfe/data_access.py`) before any metric is computed — learning L-001 (xarray inner+exact joins drop mismatched coordinates silently) makes grid assertions mandatory.
 
@@ -33,7 +33,7 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
   - longitude: convention **0..360**, range (0.0, 358.5)
   - latitude range: (-90.0, 90.0)
   - ensemble dim: `None` | lead time: `None`
-- **local_era5_z500 (2019.zarr)** (`/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr`)
+- **local_era5_z500 (2019.zarr)** (`external://era5_z500_6h/2019.zarr`)
   - sizes: `{'time': 1460, 'latitude': 41, 'longitude': 81}`
   - longitude: convention **-180..180**, range (-79.5, 40.5)
   - latitude range: (29.999999999999993, 90.0)
@@ -56,7 +56,7 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
   - longitude: convention **0..360**, range (0.0, 358.5)
   - latitude range: (-90.0, 90.0)
   - ensemble dim: `None` | lead time: `None`
-- **local_z500** (`/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr`)
+- **local_z500** (`external://era5_z500_6h/2019.zarr`)
   - sizes: `{'time': 1460, 'latitude': 41, 'longitude': 81}`
   - longitude: convention **-180..180**, range (-79.5, 40.5)
   - latitude range: (29.999999999999993, 90.0)
@@ -84,7 +84,7 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
   - longitude: convention **-180..180**, range (-180.0, 178.5)
   - latitude range: (-90.0, 90.0)
   - ensemble dim: `None` | lead time: `None`
-- **local_z500_norm** (`/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr`)
+- **local_z500_norm** (`external://era5_z500_6h/2019.zarr`)
   - sizes: `{'time': 1460, 'latitude': 41, 'longitude': 81}`
   - longitude: convention **-180..180**, range (-79.5, 40.5)
   - latitude range: (29.999999999999993, 90.0)
@@ -112,7 +112,7 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
   - longitude: convention **0..360**, range (0.0, 358.5)
   - latitude range: (-90.0, 90.0)
   - ensemble dim: `number` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'int64', 'unit': 'hours', 'size': 61, 'first_values': ['0', '6', '12', '18']}`
-- **local_ifs_ens_de (2020-10-15.nc)** (`/home/user/research/sibling-project-b/data/inputs/swst/ifs_ens_de/2020-10-15.nc`)
+- **local_ifs_ens_de (2020-10-15.nc)** (`external://ifs_ens_de/2020-10-15.nc`)
   - sizes: `{'lead_hours': 85, 'latitude': 35, 'longitude': 37}`
   - longitude: convention **ambiguous**, range (6.0, 15.0)
   - latitude range: (47.0, 55.5)
@@ -139,12 +139,12 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
 
 ### check_grid: old_forecast  vs  old_climatology  (expect=same)
 
-- **old_forecast** (`/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr`)
+- **old_forecast** (`external://prototype_forecast_pangu_europe`)
   - sizes: `{'time': 730, 'prediction_timedelta': 40, 'longitude': 37, 'latitude': 27, 'level': 1}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 74.99999999999997)
   - ensemble dim: `None` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'timedelta64[s]', 'unit': 'timedelta64', 'size': 40, 'first_values': ['21600 seconds', '43200 seconds', '64800 seconds', '86400 seconds']}`
-- **old_climatology** (`/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr`)
+- **old_climatology** (`external://prototype_climatology_europe`)
   - sizes: `{'hour': 4, 'dayofyear': 366, 'longitude': 29, 'latitude': 27, 'level': 1}`
   - longitude: convention **ambiguous**, range (0.0, 41.99999999999999)
   - latitude range: (36.0, 74.99999999999997)
@@ -171,12 +171,12 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
 
 ### check_grid: old_forecast_norm  vs  old_climatology_norm  (expect=same)
 
-- **old_forecast_norm** (`/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr`)
+- **old_forecast_norm** (`external://prototype_forecast_pangu_europe`)
   - sizes: `{'time': 730, 'prediction_timedelta': 40, 'longitude': 37, 'latitude': 27, 'level': 1}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 74.99999999999997)
   - ensemble dim: `None` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'timedelta64[s]', 'unit': 'timedelta64', 'size': 40, 'first_values': ['21600 seconds', '43200 seconds', '64800 seconds', '86400 seconds']}`
-- **old_climatology_norm** (`/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr`)
+- **old_climatology_norm** (`external://prototype_climatology_europe`)
   - sizes: `{'hour': 4, 'dayofyear': 366, 'longitude': 29, 'latitude': 27, 'level': 1}`
   - longitude: convention **ambiguous**, range (0.0, 42.0)
   - latitude range: (36.0, 74.99999999999997)
@@ -201,12 +201,12 @@ Every evaluation dataset must pass through this checked access path (`wfe/data_a
 
 ### check_grid: old_forecast  vs  old_observations  (expect=same)
 
-- **old_forecast** (`/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr`)
+- **old_forecast** (`external://prototype_forecast_pangu_europe`)
   - sizes: `{'time': 730, 'prediction_timedelta': 40, 'longitude': 37, 'latitude': 27, 'level': 1}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 74.99999999999997)
   - ensemble dim: `None` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'timedelta64[s]', 'unit': 'timedelta64', 'size': 40, 'first_values': ['21600 seconds', '43200 seconds', '64800 seconds', '86400 seconds']}`
-- **old_observations** (`/home/user/research/sibling-project-a/data/downloads/observations/europe_2022-01-01_2022-12-31/data.zarr`)
+- **old_observations** (`external://prototype_observations_europe`)
   - sizes: `{'time': 1500, 'longitude': 37, 'latitude': 27, 'level': 1}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 74.99999999999997)

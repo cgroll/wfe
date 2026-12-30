@@ -1,11 +1,11 @@
 ### T-005 grid/input checks — wb2_t2m_de_6h.nc vs era5_de_6h.nc (BEFORE any metric, L-001 rule)
 
-- **wb2_t2m_de_6h** (`/home/user/research/sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc`)
+- **wb2_t2m_de_6h** (`external://wb2_t2m_de_6h`)
   - sizes: `{'time': 64284, 'longitude': 9, 'latitude': 6}`
   - longitude: convention **ambiguous**, range (3.0, 14.999999999999998)
   - latitude range: (47.99999999999999, 55.499999999999986)
   - ensemble dim: `None` | lead time: `None`
-- **era5_de_6h** (`/home/user/research/sibling-project-b/data/inputs/swst/era5_de_6h.nc`)
+- **era5_de_6h** (`external://era5_de_6h`)
   - sizes: `{'time': 11444, 'latitude': 35, 'longitude': 37}`
   - longitude: convention **ambiguous**, range (6.0, 15.0)
   - latitude range: (47.0, 55.5)

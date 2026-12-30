@@ -1,11 +1,12 @@
 """Tests for wfe/data_access.py — ticket T-001.
 
 The longitude normalization test cases (0-360 vs -180/180) reproduce the
-L-001 failure mode loudly: the ACC in sibling-project-a ran on 19 of 37
-longitudes because of (1) a missing 0..360 -> -180..180 normalization and
-(2) float noise that passes allclose but fails xarray's float-exact inner
-join. These tests pin both causes — on synthetic grids and on the real old
-sibling-project-a artifacts — so the check can never pass silently again.
+L-001 failure mode loudly: the ACC in the predecessor prototype
+(sibling-project-a) ran on 19 of 37 longitudes because of (1) a missing
+0..360 -> -180..180 normalization and (2) float noise that passes allclose
+but fails xarray's float-exact inner join. These tests pin both causes — on
+synthetic grids and on the real old predecessor-prototype artifacts — so the
+check can never pass silently again.
 
 Run: uv run pytest tests/ -v
 """
@@ -30,15 +31,26 @@ from wfe.data_access import (
     open_wb2,
     wrap_longitude,
 )
-from wfe.paths import ProjPaths
+from wfe.paths import ExternalPathsError, ProjPaths
 
 paths = ProjPaths()
 
-# Europe region of the old sibling-project-a config europe_2022_v1.yaml
-# (the evaluation that silently ran on 19/37 longitudes).
+# Europe region of the old predecessor-prototype config europe_2022_v1.yaml
+# (sibling-project-a; the evaluation that silently ran on 19/37 longitudes).
 EUROPE_REGION = (-12.5, 42.5, 35.0, 75.0)  # lon_min, lon_max, lat_min, lat_max
 
-PROTOTYPE_ARTIFACTS_AVAILABLE = paths.external_prototype_climatology_europe.exists()
+
+def _prototype_artifacts_available() -> bool:
+    """True when the old predecessor-prototype artifacts are configured and
+    present locally (gitignored local config + holding); False otherwise —
+    the requiring tests skip instead of erroring on a fresh checkout."""
+    try:
+        return paths.external_prototype_climatology_europe.exists()
+    except ExternalPathsError:
+        return False
+
+
+PROTOTYPE_ARTIFACTS_AVAILABLE = _prototype_artifacts_available()
 
 
 def _gcs_reachable() -> bool:
@@ -54,7 +66,8 @@ def _gcs_reachable() -> bool:
 
 requires_prototype = pytest.mark.skipif(
     not PROTOTYPE_ARTIFACTS_AVAILABLE,
-    reason="old sibling-project-a artifacts not available (sibling project)",
+    reason="old predecessor-prototype artifacts not available (external holding; "
+           "needs the gitignored wfe/external_paths.local.yaml)",
 )
 requires_network = pytest.mark.skipif(
     not _gcs_reachable(), reason="gs://weatherbench2 not reachable"
@@ -322,7 +335,7 @@ def test_inner_join_survivors_uses_xarray_semantics():
 
 
 # --------------------------------------------------------------------------- #
-# L-001 reproduction on the REAL old sibling-project-a artifacts                #
+# L-001 reproduction on the REAL old predecessor-prototype artifacts          #
 # --------------------------------------------------------------------------- #
 
 
@@ -440,7 +453,10 @@ def test_wb2_vs_local_holding_subset_after_normalization():
     """One WB2 dataset vs one local holding: convention mismatch must fail
     loudly first; after explicit normalization the local grid must be
     verified as a safe subset of the WB2 grid."""
-    zarr_files = sorted(paths.external_era5_z500_6h.glob("*.zarr"))
+    try:
+        zarr_files = sorted(paths.external_era5_z500_6h.glob("*.zarr"))
+    except ExternalPathsError as e:
+        pytest.skip(f"local ERA5 Z500 holding not configured: {e}")
     if not zarr_files:
         pytest.skip("local ERA5 Z500 holding not available")
     era5 = open_wb2("era5_6h_240x121")
@@ -480,13 +496,15 @@ def test_wb2_ifs_ens_conventions_detected():
 
 def test_no_hardcoded_absolute_paths():
     """Acceptance criterion: paths only via wfe/paths.py."""
+    # constructed from parts so this file itself matches no absolute-path scan
+    home_prefix = "/" + "home" + "/"
     repo = paths.project_path
     offenders = []
     for folder in ("wfe", "pipeline", "tests", "tools"):
         for py in (repo / folder).rglob("*.py"):
             text = py.read_text(encoding="utf-8")
             for lineno, line in enumerate(text.splitlines(), start=1):
-                if "/home/" in line and "RESEARCH_ROOT" not in line:
+                if home_prefix in line and "RESEARCH_ROOT" not in line:
                     offenders.append(f"{py.relative_to(repo)}:{lineno}: {line.strip()}")
     assert not offenders, "hardcoded absolute paths found:\n" + "\n".join(offenders)
 

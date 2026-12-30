@@ -29,7 +29,7 @@ distribution. Unit: again the variable's unit (kelvin). **Lower is better.**
 | Fair comparison of ensembles of different sizes (with corrections) | Needs an ensemble — not applicable to deterministic models |
 | WB2 reference: `weatherbench2.metrics.CRPS` / `SpatialCRPS` | Pointwise CRPS cubes grow fast (init × lead × grid) |
 
-**Important identity (documented in the `sibling-project-a` code):** CRPS on
+**Important identity (documented in the predecessor prototype's code, sibling-project-a):** CRPS on
 anomalies == CRPS on raw values. The climatology shift cancels in both terms.
 Anomalies are still often subtracted so scores are interpretable as "pure
 weather signal" — consistent with the ACC definition.
@@ -47,7 +47,7 @@ For models that predict a **Gaussian distribution** (mean + std) instead of
 an ensemble (e.g. NeuralGCM), there is `GaussianCRPS` — same idea, closed
 form instead of member pairs.
 
-## Practical notes (from `sibling-project-a`)
+## Practical notes (from the predecessor prototype, sibling-project-a)
 
 - The ensemble dimension is named differently per dataset: GenCast = `sample`,
   IFS ENS = `number`. Check before evaluating!

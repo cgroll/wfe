@@ -3,9 +3,10 @@
 Opens one WB2 GCS dataset (anonymous gcsfs) and one local holding (via
 wfe/paths.py external_*) through the single checked access path
 (wfe/data_access.py), runs the grid/consistency checks, and writes a report
-to output/reports/. The report reproduces the known sibling-project-a
-failure mode (learning L-001: ACC on 19 of 37 longitudes) on the old
-climatology artifact and flags it loudly instead of passing silently.
+to output/reports/. The report reproduces the known predecessor-prototype
+(sibling-project-a) failure mode (learning L-001: ACC on 19 of 37 longitudes)
+on the old climatology artifact and flags it loudly instead of passing
+silently.
 
 The stage exits non-zero if any must-pass check fails or any must-fail
 check (the L-001 reproduction) unexpectedly passes — the check itself is
@@ -35,8 +36,8 @@ from wfe.paths import ProjPaths
 paths = ProjPaths()
 paths.ensure_directories()
 
-# Europe region of the old sibling-project-a config europe_2022_v1.yaml
-# (the evaluation that silently ran on 19/37 longitudes).
+# Europe region of the old predecessor-prototype config europe_2022_v1.yaml
+# (sibling-project-a; the evaluation that silently ran on 19/37 longitudes).
 EUROPE_REGION = (-12.5, 42.5, 35.0, 75.0)  # lon_min, lon_max, lat_min, lat_max
 
 sections: list[tuple[str, GridReport]] = []
@@ -169,10 +170,10 @@ report_d.notes.append(
 )
 
 # --------------------------------------------------------------------------- #
-# E: L-001 failure mode reproduction on the old sibling-project-a artifacts    #
+# E: L-001 failure mode reproduction on the old predecessor-prototype artifacts #
 # --------------------------------------------------------------------------- #
 
-print("Check E: L-001 reproduction on the old sibling-project-a artifacts ...")
+print("Check E: L-001 reproduction on the old predecessor-prototype (sibling-project-a) artifacts ...")
 old_forecast = open_local(paths.external_prototype_forecast_pangu_europe)
 old_climatology = open_local(paths.external_prototype_climatology_europe)
 

@@ -28,7 +28,7 @@ Guiding principles:
 - **Every number needs its data basis.** Anomalies need a climatology, events
   need a threshold, probability statements need an ensemble. Each chapter
   states what is needed and where it comes from.
-- **Pitfalls are named explicitly.** The `sibling-project-a` prototype showed
-  how silently data can be lost (longitude conventions, float precision,
-  inner joins — see learning L-001). Grid assertions are built in from the
-  start here.
+- **Pitfalls are named explicitly.** The predecessor prototype
+  (sibling-project-a) showed how silently data can be lost (longitude
+  conventions, float precision, inner joins — see learning L-001). Grid
+  assertions are built in from the start here.

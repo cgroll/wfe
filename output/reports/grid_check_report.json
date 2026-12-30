@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23 16:59 UTC",
+  "generated": "2026-12-30 13:37 UTC",
   "all_verifications_passed": true,
   "verifications": [
     {
@@ -153,7 +153,7 @@
         },
         {
           "name": "local_era5_z500 (2019.zarr)",
-          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "source": "external://era5_z500_6h/2019.zarr",
           "sizes": {
             "time": 1460,
             "latitude": 41,
@@ -297,7 +297,7 @@
         },
         {
           "name": "local_z500",
-          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "source": "external://era5_z500_6h/2019.zarr",
           "sizes": {
             "time": 1460,
             "latitude": 41,
@@ -466,7 +466,7 @@
         },
         {
           "name": "local_z500_norm",
-          "source": "/home/user/research/sibling-project-c/data/downloads/era5/z500_6h_years/2019.zarr",
+          "source": "external://era5_z500_6h/2019.zarr",
           "sizes": {
             "time": 1460,
             "latitude": 41,
@@ -603,7 +603,7 @@
         },
         {
           "name": "local_ifs_ens_de (2020-10-15.nc)",
-          "source": "/home/user/research/sibling-project-b/data/inputs/swst/ifs_ens_de/2020-10-15.nc",
+          "source": "external://ifs_ens_de/2020-10-15.nc",
           "sizes": {
             "lead_hours": 85,
             "latitude": 35,
@@ -713,7 +713,7 @@
       "summaries": [
         {
           "name": "old_forecast",
-          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "source": "external://prototype_forecast_pangu_europe",
           "sizes": {
             "time": 730,
             "prediction_timedelta": 40,
@@ -757,7 +757,7 @@
         },
         {
           "name": "old_climatology",
-          "source": "/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr",
+          "source": "external://prototype_climatology_europe",
           "sizes": {
             "hour": 4,
             "dayofyear": 366,
@@ -851,7 +851,7 @@
       "summaries": [
         {
           "name": "old_forecast_norm",
-          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "source": "external://prototype_forecast_pangu_europe",
           "sizes": {
             "time": 730,
             "prediction_timedelta": 40,
@@ -895,7 +895,7 @@
         },
         {
           "name": "old_climatology_norm",
-          "source": "/home/user/research/sibling-project-a/data/downloads/climatology/europe/data.zarr",
+          "source": "external://prototype_climatology_europe",
           "sizes": {
             "hour": 4,
             "dayofyear": 366,
@@ -987,7 +987,7 @@
       "summaries": [
         {
           "name": "old_forecast",
-          "source": "/home/user/research/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr",
+          "source": "external://prototype_forecast_pangu_europe",
           "sizes": {
             "time": 730,
             "prediction_timedelta": 40,
@@ -1031,7 +1031,7 @@
         },
         {
           "name": "old_observations",
-          "source": "/home/user/research/sibling-project-a/data/downloads/observations/europe_2022-01-01_2022-12-31/data.zarr",
+          "source": "external://prototype_observations_europe",
           "sizes": {
             "time": 1500,
             "longitude": 37,

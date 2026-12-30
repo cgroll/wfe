@@ -1,13 +1,14 @@
 """Data access layer with grid consistency checks (ticket T-001).
 
 One checked access path for every evaluation dataset — learning L-001 showed
-what happens without it: in ``sibling-project-a`` a missing longitude
-normalization plus float-exact inner joins left the ACC on 19 of 37
-longitudes, silently. xarray arithmetic aligns on shared coordinates with an
-**inner, float-exact** join; coordinates that are not bitwise equal disappear
-without any warning. ``numpy.allclose`` alone does NOT protect against this
-(noisy floats pass allclose but fail the exact join), so the checks below
-simulate the actual xarray inner join, not just a tolerance comparison.
+what happens without it: in the predecessor prototype (sibling-project-a) a
+missing longitude normalization plus float-exact inner joins left the ACC on
+19 of 37 longitudes, silently. xarray arithmetic aligns on shared coordinates
+with an **inner, float-exact** join; coordinates that are not bitwise equal
+disappear without any warning. ``numpy.allclose`` alone does NOT protect
+against this (noisy floats pass allclose but fail the exact join), so the
+checks below simulate the actual xarray inner join, not just a tolerance
+comparison.
 
 Contents:
 - openers: :func:`open_wb2` (anonymous GCS, ``gs://weatherbench2``) and
@@ -31,6 +32,8 @@ from typing import Any, Iterable
 
 import numpy as np
 import xarray as xr
+
+from wfe.paths import display_path
 
 # --------------------------------------------------------------------------- #
 # WB2 dataset registry (anonymous reads; verified 2026-12-23 via gcsfs ls +   #
@@ -355,12 +358,18 @@ class DatasetSummary:
 
 
 def summarize_dataset(name: str, ds: xr.Dataset) -> DatasetSummary:
-    """Summarize the grid-relevant properties of one dataset."""
+    """Summarize the grid-relevant properties of one dataset.
+
+    The ``source`` is stored in report-safe display form (:func:`wfe.paths.display_path`:
+    repo-relative inside the project, ``external://<key>`` for configured
+    external holdings) — never an absolute local path, so generated reports
+    stay clean for a public push.
+    """
     lon = ds["longitude"].values if "longitude" in ds.coords else None
     lat = ds["latitude"].values if "latitude" in ds.coords else None
     return DatasetSummary(
         name=name,
-        source=str(ds.attrs.get("wfe_source", "unknown")),
+        source=display_path(ds.attrs.get("wfe_source", "unknown")),
         sizes={k: int(v) for k, v in ds.sizes.items()},
         coords=list(ds.coords),
         data_vars=list(ds.data_vars),

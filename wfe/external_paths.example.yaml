@@ -1,0 +1,27 @@
+# wfe/external_paths.example.yaml — STRUCTURE TEMPLATE (tracked).
+#
+# Copy this file to wfe/external_paths.local.yaml (gitignored via
+# *.local.yaml) and fill in the REAL absolute paths of your local read-only
+# external holdings (sibling projects). The logical keys below are stable and
+# are referenced from tracked files:
+#   - wfe/paths.py       — the external_* properties resolve via these keys
+#   - data/catalog.yaml  — external_datasets entries use source: external://<key>
+#   - generated reports  — external sources are displayed as external://<key>
+#
+# Rules:
+#   - values must be ABSOLUTE paths (anything else raises a loud error);
+#   - the local copy is gitignored — real local paths never enter the repo;
+#   - a missing file or a missing key fails LOUDLY (ExternalPathsError),
+#     never silently falls back to a wrong path.
+#
+# The values below are DUMMY placeholders — replace them with your real paths.
+
+era5_z500_6h: /path/to/sibling-project-c/data/downloads/era5/z500_6h_years
+era5_de_hourly: /path/to/sibling-project-b/data/inputs/era5_de_hourly
+ifs_ext_de: /path/to/sibling-project-b/data/inputs/swst/ifs_ext_de
+ifs_ens_de: /path/to/sibling-project-b/data/inputs/swst/ifs_ens_de
+wb2_t2m_de_6h: /path/to/sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc
+era5_de_6h: /path/to/sibling-project-b/data/inputs/swst/era5_de_6h.nc
+prototype_climatology_europe: /path/to/sibling-project-a/data/downloads/climatology/europe/data.zarr
+prototype_forecast_pangu_europe: /path/to/sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr
+prototype_observations_europe: /path/to/sibling-project-a/data/downloads/observations/europe_2022-01-01_2022-12-31/data.zarr

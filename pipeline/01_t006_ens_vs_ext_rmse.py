@@ -45,7 +45,6 @@ Run: uv run python pipeline/01_t006_ens_vs_ext_rmse.py
 
 from __future__ import annotations
 
-import os
 import time
 from datetime import datetime, timezone
 
@@ -103,14 +102,15 @@ EXT_LEAD_HOURS_T2M_EXPECTED = list(range(24, 1105, 24))
 
 
 def register_external_holdings() -> dict:
-    """Register the three local read-only sibling holdings in data/catalog.yaml.
+    """Register the three local read-only external holdings in data/catalog.yaml.
 
-    The holdings live OUTSIDE this repo (sibling project weather-edge-power-
-    trading). They are registered as READ-ONLY EXTERNAL references
-    (catalog 'external_datasets' section via register_external_dataset): the
-    source path is stored repo-relative with '..' and resolves against the
-    project root at read time (the same sibling-layout assumption
-    wfe/paths.py RESEARCH_ROOT makes). External entries have NO local_path, so
+    The holdings live OUTSIDE this repo (sibling-project-b). They are
+    registered as READ-ONLY EXTERNAL references (catalog 'external_datasets'
+    section via register_external_dataset): the source is stored as
+    ``external://<key>`` — the logical key resolves to the real absolute path
+    via the GITIGNORED local config wfe/external_paths.local.yaml (same
+    resolution the wfe/paths.py external_* properties use), so no local path
+    is stored in the tracked catalog. External entries have NO local_path, so
     no sync/pull/resolve operation can write outside the project root — the
     hardened inside-root guard for regular datasets is not bypassed.
     Fingerprints are computed read-only (file SHA256 / directory manifest).
@@ -119,8 +119,8 @@ def register_external_holdings() -> dict:
     holdings = [
         (
             "external_ifs_ens_de",
-            paths.external_ifs_ens_de,
-            "IFS ENS DE (read-only sibling holding, sibling-project-b): one NetCDF per init "
+            "ifs_ens_de",
+            "IFS ENS DE (read-only external holding, sibling-project-b): one NetCDF per init "
             "2020-10-15..2026-06-26 daily, leads 0-360 h (3-hourly to 144 h, then 6-hourly; "
             "instantaneous), 35x37 grid (47-55.5 N, 6-15 E), t2m_control/t2m_mean/t2m_std in degC, "
             "51 members in the mean. Used by T-006 (paired RMSE vs IFS Extended Range). "
@@ -128,8 +128,8 @@ def register_external_holdings() -> dict:
         ),
         (
             "external_ifs_ext_de",
-            paths.external_ifs_ext_de,
-            "IFS Extended Range DE (read-only sibling holding, sibling-project-b): one NetCDF "
+            "ifs_ext_de",
+            "IFS Extended Range DE (read-only external holding, sibling-project-b): one NetCDF "
             "per init 2022-03-07..2026-06-26 (Mon/Thu until 2023-06, daily since 2023-07), t2m leads "
             "24-1104 h daily = lead days 1-46 as the native S2S 24 h mean ending at lead_hours_t2m, "
             "6x7 grid (48-55.5 N, 6-15 E, subset of the ENS grid points), degC; member count 51 until "
@@ -137,17 +137,16 @@ def register_external_holdings() -> dict:
         ),
         (
             "external_era5_de_6h",
-            paths.external_era5_de_6h,
-            "ERA5 DE truth (read-only sibling holding, sibling-project-b): 6-hourly t2m/ws10 "
+            "era5_de_6h",
+            "ERA5 DE truth (read-only external holding, sibling-project-b): 6-hourly t2m/ws10 "
             "2018-10..2026-07, 35x37 grid (47-55.5 N, 6-15 E), degC. Truth for T-005 and T-006. "
             "Never written by this repo.",
         ),
     ]
     entries = {}
-    for name, path, description in holdings:
-        rel = os.path.relpath(path, root)
+    for name, key, description in holdings:
         entries[name] = register_external_dataset(
-            name, source_path=rel, root=root, description=description,
+            name, source_path=f"external://{key}", root=root, description=description,
         )
         print(f"[catalog] {name} (external, read-only): sha256={str(entries[name].get('sha256'))[:16]}... "
               f"method={entries[name].get('hash_method')} size={entries[name].get('size_bytes')}", flush=True)

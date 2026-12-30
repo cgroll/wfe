@@ -4,7 +4,7 @@
   "summaries": [
     {
       "name": "ifs_ens_de[0]",
-      "source": "/home/user/research/sibling-project-b/data/inputs/swst/ifs_ens_de/2020-10-15.nc",
+      "source": "external://ifs_ens_de/2020-10-15.nc",
       "sizes": {
         "lead_hours": 85,
         "latitude": 35,
@@ -53,7 +53,7 @@
     },
     {
       "name": "ifs_ext_de[0]",
-      "source": "/home/user/research/sibling-project-b/data/inputs/swst/ifs_ext_de/2022-03-07.nc",
+      "source": "external://ifs_ext_de/2022-03-07.nc",
       "sizes": {
         "lead_hours_t2m": 46,
         "latitude": 6,
@@ -88,7 +88,7 @@
     },
     {
       "name": "era5_de_6h",
-      "source": "/home/user/research/sibling-project-b/data/inputs/swst/era5_de_6h.nc",
+      "source": "external://era5_de_6h",
       "sizes": {
         "time": 11444,
         "latitude": 35,

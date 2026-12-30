@@ -71,11 +71,11 @@ learnings copied in), `make diagrams` (draw.io), `make experiment EXP=001`.
 - **Directional:** assume, record, continue.
 - **Informational:** write to cockpit or journal.
 - Writes stay inside the project folder. Read-only access to sibling project
-  data (`../sibling-project-c`, `../sibling-project-b`, …) and
-  anonymous reads from `gs://weatherbench2` are allowed, as are uv installs
-  (user decision 2026-12-23, see `project.yaml` → guardrails). Destructive
-  operations still need approval. No secrets in files or prompts. Commit and
-  push only when asked.
+  data (external holdings, resolved via the gitignored
+  `wfe/external_paths.local.yaml`) and anonymous reads from `gs://weatherbench2`
+  are allowed, as are uv installs (user decision 2026-12-23, see `project.yaml`
+  → guardrails). Destructive operations still need approval. No secrets in
+  files or prompts. Commit and push only when asked.
 
 ## Communication
 

@@ -29,7 +29,7 @@ the threshold).
 **only means** for temperature & co. — no standard deviations, no quantiles.
 For quantile-based events the climatology statistics must be **computed from
 ERA5 ourselves** (period e.g. 1979–2019 or 1990–2019). Methodology template:
-`sibling-project-d` (p5/p10/p90/p95 thresholds, validated against known
+sibling-project-d (p5/p10/p90/p95 thresholds, validated against known
 extreme events such as the 1987 cold wave or the 2003/2018/2019/2020 heatwaves).
 
 ## Step 2: Brier score

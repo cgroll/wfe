@@ -703,3 +703,65 @@ def test_catalog_roundtrip_with_external_section(project: Path, tmp_path: Path):
     catalog_of(project).write_text("schema_version: 1\ndatasets: {}\nexternal_datasets: []\n")
     with pytest.raises(CatalogError, match="external_datasets"):
         load_catalog(root=project)
+
+
+# --------------------------------------------------------------------------- #
+# External references via logical keys (external://<key> + local config, T-011) #
+# --------------------------------------------------------------------------- #
+
+
+def _write_local_config(root: Path, mapping: dict[str, Path]) -> Path:
+    """Write a gitignored-style local external-paths config into a fake root."""
+    config = root / "wfe" / "external_paths.local.yaml"
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(
+        "\n".join(f"{k}: {v}" for k, v in mapping.items()) + "\n", encoding="utf-8"
+    )
+    return config
+
+
+def test_external_scheme_resolves_via_local_config(project: Path, tmp_path: Path):
+    """external://<key> sources resolve through the gitignored local config;
+    the tracked catalog stores only the logical key, never the real path."""
+    outside = tmp_path / "sibling" / "holding"
+    outside.mkdir(parents=True)
+    (outside / "a.nc").write_bytes(b"aaa")
+    _write_local_config(project, {"my_holding": outside})
+    entry = register_external_dataset(
+        "ext", source_path="external://my_holding", root=project,
+        description="read-only external holding via logical key",
+    )
+    assert entry["source"] == "external://my_holding"
+    assert str(outside) not in catalog_of(project).read_text(encoding="utf-8")
+    assert entry["read_only"] is True
+    assert "local_path" not in entry
+    assert external_source_path(entry, root=project) == outside.resolve()
+    assert verify_external_checksum("ext", root=project)
+    # fingerprint matches a direct path registration of the same holding
+    assert entry["sha256"] == compute_fingerprint(outside).sha256
+
+
+def test_external_scheme_missing_config_or_key_raises_loudly(project: Path, tmp_path: Path):
+    """No silent fallback: missing local config or missing key -> CatalogError."""
+    outside = tmp_path / "sibling"
+    outside.mkdir()
+    (outside / "a.nc").write_bytes(b"x")
+    # no local config at all
+    with pytest.raises(CatalogError, match="external-paths config missing"):
+        register_external_dataset("ext", source_path="external://nope", root=project)
+    # config present, key missing
+    _write_local_config(project, {"other_key": outside})
+    with pytest.raises(CatalogError, match="not found"):
+        register_external_dataset("ext", source_path="external://nope", root=project)
+    with pytest.raises(CatalogError, match="not found"):
+        external_source_path({"source": "external://nope"}, root=project)
+
+
+def test_external_scheme_refuses_inside_root(project: Path):
+    """A logical key pointing INSIDE the project root is refused (loud)."""
+    data = project / "data" / "raw" / "file.nc"
+    data.parent.mkdir(parents=True)
+    data.write_bytes(b"bytes")
+    _write_local_config(project, {"inside_key": data})
+    with pytest.raises(CatalogError, match="INSIDE the project root"):
+        register_external_dataset("bad", source_path="external://inside_key", root=project)

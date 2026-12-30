@@ -21,7 +21,8 @@ stages:
   # T-001: one checked data access path + grid consistency checks.
   # Produces the check report for one WB2 dataset and one local holding and
   # reproduces the L-001 failure mode (ACC on 19/37 longitudes) on the old
-  # sibling-project-a climatology artifact — flagged loudly, not silently.
+  # predecessor-prototype (sibling-project-a) climatology artifact — flagged
+  # loudly, not silently.
   check_data_access:
     cmd: uv run python pipeline/01_check_data_access.py
     deps:

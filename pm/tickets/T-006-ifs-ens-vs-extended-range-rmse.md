@@ -21,12 +21,12 @@ an existing metric and check whether Ext deviates from ENS. Extended Range
 (sub-seasonal, weeks 3–6) is the sub-seasonal product.
 
 **Local data (read-only, no downloads — primary basis):**
-- IFS ENS DE: `sibling-project-b/data/inputs/swst/ifs_ens_de/`,
+- IFS ENS DE: `external://ifs_ens_de` (sibling-project-b),
   2081 init files **2020-10-15 – 2026-06-26** (daily), leads 0–360 h (0–15 d)
   in 3 h steps, 35×37 grid, variables `t2m_control`/`t2m_mean`/`t2m_std`.
-- IFS Ext DE: `.../ifs_ext_de/`, 1233 init files **2022-03-07 – ~2026-06**
+- IFS Ext DE: `external://ifs_ext_de` (sibling-project-b), 1233 init files **2022-03-07 – ~2026-06**
   (Mon/Thu), leads 24–1104 h (**1–46 d**, daily), 6×7 grid, same variables.
-- ERA5 DE truth: `.../era5_de_6h.nc`, 2018-10 – 2026-07, 6-hourly, 35×37 grid.
+- ERA5 DE truth: `external://era5_de_6h` (sibling-project-b), 2018-10 – 2026-07, 6-hourly, 35×37 grid.
 - **Overlap ENS∩Ext: 2022-03 – 2026-06, common init days = Mon/Thu.**
 
 **Known limitations to handle explicitly:**

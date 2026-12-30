@@ -42,5 +42,5 @@ Every metric rewards certain behavior and ignores other aspects:
 
 The chapters in this section go through the families in detail — each with
 formula intuition, pros/cons, and the pitfalls that really occurred in
-practice (e.g. in the `sibling-project-a` prototype, recorded as learning
+practice (e.g. in the predecessor prototype, sibling-project-a, recorded as learning
 L-001).

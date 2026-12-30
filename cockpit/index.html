@@ -12,10 +12,10 @@
 <table><tr><th>Question</th><th>Working assumption</th></tr>
 <tr><td>Event definition: absolute vs. climatological quantile</td><td>climatological p10 quantile of T2M</td></tr>
 <tr><td>Region definitions</td><td>adopt WB2 regions for comparability</td></tr>
-<tr><td>Longitude bug in sibling-project-a</td><td>separate fix task outside this repo</td></tr></table>
+<tr><td>Longitude bug in the predecessor prototype (sibling-project-a)</td><td>separate fix task outside this repo</td></tr></table>
 <p>Publishing: local only (ADR-001). Guardrails: writes local, read-only sibling data + anonymous GCS reads allowed.</p>
 <h2>Latest learnings</h2>
-<ul><li><strong>L-001 (2026-12-23):</strong> xarray inner joins on float-exact coordinates silently drop grid points — ACC in sibling-project-a ran on 19/37 longitudes. Grid assertions are now mandatory before any evaluation (T-001).</li></ul>
+<ul><li><strong>L-001 (2026-12-23):</strong> xarray inner joins on float-exact coordinates silently drop grid points — ACC in the predecessor prototype (sibling-project-a) ran on 19/37 longitudes. Grid assertions are now mandatory before any evaluation (T-001).</li></ul>
 <h2>Active tickets</h2>
 <ul><li>T-001 — data access layer with grid/consistency checks (ready)</li></ul>
 </html>

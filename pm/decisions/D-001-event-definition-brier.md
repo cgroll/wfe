@@ -7,7 +7,7 @@
   use case (T-004) so the choice can be revisited on evidence, not abstraction.
 - **Why:** comparable across space and season (an absolute threshold like 0°C
   means different things in the tropics vs. the arctic, summer vs. winter);
-  matches prior work in `sibling-project-d` (percentile-based event
+  matches prior work in sibling-project-d (percentile-based event
   definitions). User decision 2026-12-23 (chose "p10 + sensitivity" over
   pure-quantile, pure-absolute, or discuss-first).
 - **Consequences:** T-004 must compute our own quantile climatology from ERA5

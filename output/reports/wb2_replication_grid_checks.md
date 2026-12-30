@@ -1,11 +1,11 @@
 ### check_grid: forecast (wb2_ifs_ens_t2m_2022)  vs  truth (wb2_era5_t2m_2022)  (expect=same)
 
-- **forecast (wb2_ifs_ens_t2m_2022)** (`/home/user/research/weather-forecast-evaluation/data/raw/wb2_ifs_ens_t2m_2022.zarr`)
+- **forecast (wb2_ifs_ens_t2m_2022)** (`data/raw/wb2_ifs_ens_t2m_2022.zarr`)
   - sizes: `{'time': 730, 'prediction_timedelta': 61, 'longitude': 240, 'latitude': 121}`
   - longitude: convention **0..360**, range (0.0, 358.5)
   - latitude range: (-90.0, 90.0)
   - ensemble dim: `None` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'int64', 'unit': 'hours', 'size': 61, 'first_values': ['0', '6', '12', '18']}`
-- **truth (wb2_era5_t2m_2022)** (`/home/user/research/weather-forecast-evaluation/data/raw/wb2_era5_t2m_2022.zarr`)
+- **truth (wb2_era5_t2m_2022)** (`data/raw/wb2_era5_t2m_2022.zarr`)
   - sizes: `{'time': 1500, 'longitude': 240, 'latitude': 121}`
   - longitude: convention **0..360**, range (0.0, 358.5)
   - latitude range: (-90.0, 90.0)

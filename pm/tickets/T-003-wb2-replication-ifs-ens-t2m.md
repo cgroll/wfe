@@ -89,7 +89,7 @@ local cloud stand-in is fine.
 ## Out of scope
 - Probabilistic/event-based metrics (that is T-004, after the event-definition
   decision)
-- Fixing the longitude bug inside `sibling-project-a` (separate task)
+- Fixing the longitude bug inside the predecessor prototype (sibling-project-a; separate task)
 - Quantile climatology computation (needed for T-004)
 - Real GCS backup upload (approval needed)
 

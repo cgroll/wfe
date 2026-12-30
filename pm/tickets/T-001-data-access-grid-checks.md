@@ -15,7 +15,7 @@ stream: main
 > (learning L-001) become impossible.
 
 ## Context
-The `sibling-project-a` prototype lost data silently: missing longitude
+The predecessor prototype (sibling-project-a) lost data silently: missing longitude
 normalization plus float-exact inner joins left the ACC on 19/37 longitudes
 (learning L-001). This project's first real stage must therefore provide one
 checked data access path before any metric is computed. Book chapters
@@ -31,7 +31,8 @@ the template example stages.
 
 ## Success criterion (proposal; written before building)
 A stage run produces a check report for one WB2 dataset and one local holding;
-the report flags the known `sibling-project-a` failure mode (reproduced on the
+the report flags the known predecessor-prototype (sibling-project-a) failure
+mode (reproduced on the
 old climatology artifact) instead of passing silently.
 
 ## Acceptance criteria
@@ -53,7 +54,7 @@ compatible with "mixed"; DVC deps track code only, not data inputs (→ T-002).
 ## References
 - Spec / ADR / learning: ADR-000, ADR-002 (data catalog), ADR-003 (DVC integration), L-001, `book/markdown/data-requirements.md`
 - Files to touch: `wfe/paths.py`, new `wfe/data_access.py` (name TBD), `pipeline/01_*.py`, `dvc.yaml`
-- Shared code to reuse: download scripts in `../sibling-project-b/reference/synthetic-weather-trading/pipeline/`
+- Shared code to reuse: download scripts in the sibling-project-b reference pipeline (see `book/markdown/data-inventory.md`)
 
 ## Constraints
 Guardrails per `project.yaml`: writes only in this repo; sibling data and
@@ -62,5 +63,5 @@ uv installs allowed.
 
 ## Out of scope
 - Computing any evaluation metric (that is the next ticket)
-- Fixing the longitude bug inside `sibling-project-a` (separate task)
+- Fixing the longitude bug inside the predecessor prototype (sibling-project-a; separate task)
 - Quantile climatology computation (later ticket, needed for event metrics)

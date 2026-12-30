@@ -3,13 +3,151 @@
 All paths are resolved relative to the project root, making scripts runnable
 from any working directory. Add a @property for each new data file introduced
 in the pipeline.
+
+External (outside-repo, read-only) data holdings are NOT hardcoded here:
+logical keys are mapped to real absolute paths in the GITIGNORED local config
+``wfe/external_paths.local.yaml`` (structure template, tracked:
+``wfe/external_paths.example.yaml``). Every ``external_*`` property resolves
+its path from that config via :func:`external_path` and raises a loud, clear
+:class:`ExternalPathsError` when the config or the key is missing — never a
+silent fallback to a wrong path. Reports display external sources through
+:func:`display_path` (repo-relative or ``external://<key>``, never absolute).
 """
 
+from __future__ import annotations
+
+import os
 from pathlib import Path
 
-# ~/research — sibling projects hold reference data used by this project
-# (read-only; see book/markdown/data-inventory.md and project.yaml guardrails)
-RESEARCH_ROOT = Path(__file__).resolve().parents[2]
+import yaml
+
+# ~/research — derived from this file's location (override with the
+# WFE_RESEARCH_ROOT env var). Kept for provenance/display only: external
+# holdings no longer resolve through it — they come from the gitignored
+# local config below, so no literal home path lives in tracked files.
+RESEARCH_ROOT = Path(
+    os.environ.get("WFE_RESEARCH_ROOT") or Path(__file__).resolve().parents[2]
+)
+
+# Repo-relative location of the gitignored local config (+ its tracked
+# structure template), relative to the project root.
+EXTERNAL_PATHS_CONFIG_RELPATH = Path("wfe") / "external_paths.local.yaml"
+EXTERNAL_PATHS_EXAMPLE_RELPATH = Path("wfe") / "external_paths.example.yaml"
+
+
+class ExternalPathsError(RuntimeError):
+    """Local external-paths config missing/invalid or key not found — always
+    raised with a hint how to fix the situation (never a silent fallback)."""
+
+
+_external_paths_cache: dict[Path, dict[str, Path]] = {}
+
+
+def _default_root() -> Path:
+    """Project root derived from this file's location (<root>/wfe/paths.py)."""
+    return Path(__file__).resolve().parents[1]
+
+
+def load_external_paths(root: str | Path | None = None) -> dict[str, Path]:
+    """Load the logical-key -> absolute-path mapping of the external holdings
+    from the gitignored local config ``<root>/wfe/external_paths.local.yaml``.
+
+    Raises :class:`ExternalPathsError` with a fix-hint when the config is
+    missing, unparseable, or maps a key to a non-absolute path. Results are
+    cached per root.
+    """
+    root_path = Path(root).resolve() if root is not None else _default_root()
+    if root_path in _external_paths_cache:
+        return _external_paths_cache[root_path]
+    config = root_path / EXTERNAL_PATHS_CONFIG_RELPATH
+    if not config.exists():
+        raise ExternalPathsError(
+            f"local external-paths config missing: {config}\n"
+            f"Copy {root_path / EXTERNAL_PATHS_EXAMPLE_RELPATH} to {config} and fill in\n"
+            "the real absolute paths of your local read-only external holdings\n"
+            "(the file is gitignored via *.local.yaml, so local paths never enter\n"
+            "the repo). See wfe/external_paths.example.yaml for the key structure."
+        )
+    try:
+        data = yaml.safe_load(config.read_text(encoding="utf-8"))
+    except yaml.YAMLError as e:
+        raise ExternalPathsError(f"invalid YAML in {config}: {e}") from e
+    if not isinstance(data, dict) or not data or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in data.items()
+    ):
+        raise ExternalPathsError(
+            f"invalid structure in {config}: expected a non-empty mapping of"
+            " logical key (str) -> absolute path (str)"
+        )
+    paths = {k: Path(v) for k, v in data.items()}
+    for key, value in paths.items():
+        if not value.is_absolute():
+            raise ExternalPathsError(
+                f"key {key!r} in {config} must map to an ABSOLUTE path, got {value!r}"
+            )
+    _external_paths_cache[root_path] = paths
+    return paths
+
+
+def external_path(key: str, *, root: str | Path | None = None) -> Path:
+    """Absolute path of an external holding by logical key.
+
+    Loud (:class:`ExternalPathsError`) when the local config or the key is
+    missing — no silent fallback to a wrong path.
+    """
+    paths = load_external_paths(root)
+    if key not in paths:
+        root_path = Path(root).resolve() if root is not None else _default_root()
+        raise ExternalPathsError(
+            f"key {key!r} not found in {root_path / EXTERNAL_PATHS_CONFIG_RELPATH}"
+            f" (available keys: {sorted(paths)}) — add it to the gitignored local"
+            " config (structure: wfe/external_paths.example.yaml)."
+        )
+    return paths[key]
+
+
+def display_path(path: str | Path, *, root: str | Path | None = None) -> str:
+    """Report-safe display form of a path — never an absolute local path.
+
+    - non-filesystem sources (``gs://``, ``synthetic://``, ``external://`` …)
+      pass through unchanged;
+    - paths inside the project root become repo-relative (``data/raw/…``);
+    - paths inside a configured external holding become
+      ``external://<key>[/<relative-part>]`` (longest configured prefix wins);
+    - anything else outside the root becomes ``<external>/<name>`` — a clearly
+      marked placeholder, never the absolute local path (reports are
+      Git-tracked, so local structure must not leak into them).
+    """
+    s = str(path)
+    if "://" in s:
+        return s
+    root_path = Path(root).resolve() if root is not None else _default_root()
+    p = Path(s)
+    candidate = p if p.is_absolute() else root_path / p
+    resolved = candidate.resolve()
+    try:
+        return resolved.relative_to(root_path).as_posix()
+    except ValueError:
+        pass
+    try:
+        externals = load_external_paths(root_path)
+    except ExternalPathsError:
+        externals = {}
+    best_key: str | None = None
+    best_base: Path | None = None
+    best_rel = Path(".")
+    for key, base in externals.items():
+        base_resolved = base.resolve()
+        try:
+            rel = resolved.relative_to(base_resolved)
+        except ValueError:
+            continue
+        if best_base is None or len(base_resolved.parts) > len(best_base.parts):
+            best_key, best_base, best_rel = key, base_resolved, rel
+    if best_key is not None:
+        rel_str = best_rel.as_posix()
+        return f"external://{best_key}" + (f"/{rel_str}" if rel_str != "." else "")
+    return f"<external>/{p.name}"
 
 
 class ProjPaths:
@@ -433,63 +571,82 @@ class ProjPaths:
         return self.experiments_path / "EXP-003-wb2-protocol-calibration" / "output"
 
     # ------------------------------------------------------------------ #
-    # External reference data (sibling projects, read-only)               #
+    # External reference data (outside-repo holdings, read-only)         #
     # ------------------------------------------------------------------ #
     # Verified local holdings — see book/markdown/data-inventory.md.
-    # References into other projects; never write here.
+    # References into other projects; never write here. Every property
+    # resolves its real absolute path from the GITIGNORED local config
+    # wfe/external_paths.local.yaml via the logical key named in the
+    # docstring (structure template: wfe/external_paths.example.yaml).
+    # Missing config or key -> loud ExternalPathsError, no silent fallback.
+
+    def _external(self, key: str) -> Path:
+        """Resolve an external holding's real path from the local config."""
+        return external_path(key, root=self._project_path)
 
     @property
     def external_era5_z500_6h(self) -> Path:
-        """ERA5 Z500 6-hourly, yearly zarrs 1979-2019 (sibling-project-c)."""
-        return RESEARCH_ROOT / "sibling-project-c/data/downloads/era5/z500_6h_years"
+        """ERA5 Z500 6-hourly, yearly zarrs 1979-2019 (local config key:
+        era5_z500_6h; sibling-project-c). Read-only."""
+        return self._external("era5_z500_6h")
 
     @property
     def external_era5_de_hourly(self) -> Path:
-        """ERA5 Germany hourly, monthly NetCDFs 2018-10..2026-03 (sibling-project-b)."""
-        return RESEARCH_ROOT / "sibling-project-b/data/inputs/era5_de_hourly"
+        """ERA5 Germany hourly, monthly NetCDFs 2018-10..2026-03 (local config
+        key: era5_de_hourly; sibling-project-b). Read-only."""
+        return self._external("era5_de_hourly")
 
     @property
     def external_ifs_ext_de(self) -> Path:
-        """IFS Extended Range Germany, one NetCDF per init date 2022-03..2026-06 (sibling-project-b)."""
-        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/ifs_ext_de"
+        """IFS Extended Range Germany, one NetCDF per init date 2022-03..2026-06
+        (local config key: ifs_ext_de; sibling-project-b). Read-only."""
+        return self._external("ifs_ext_de")
 
     @property
     def external_ifs_ens_de(self) -> Path:
-        """IFS ENS Germany (sibling-project-b)."""
-        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/ifs_ens_de"
+        """IFS ENS Germany (local config key: ifs_ens_de; sibling-project-b).
+        Read-only."""
+        return self._external("ifs_ens_de")
 
     @property
     def external_wb2_t2m_de_6h(self) -> Path:
         """WB2 ERA5 T2M Germany subset, 6-hourly 1979-2022, 6 lat x 9 lon
-        (47.99-55.5 N, 3-15 E), units K (sibling-project-b,
-        read-only; T-005 long climatology record)."""
-        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc"
+        (47.99-55.5 N, 3-15 E), units K (local config key: wb2_t2m_de_6h;
+        sibling-project-b, read-only; T-005 long climatology record)."""
+        return self._external("wb2_t2m_de_6h")
 
     @property
     def external_era5_de_6h(self) -> Path:
         """ERA5 Germany T2M (plus WS10), 6-hourly 2018-10..2026-07,
-        35 lat x 37 lon (47-55.5 N, 6-15 E), units degC
-        (sibling-project-b, read-only; T-005 recent-years record)."""
-        return RESEARCH_ROOT / "sibling-project-b/data/inputs/swst/era5_de_6h.nc"
+        35 lat x 37 lon (47-55.5 N, 6-15 E), units degC (local config key:
+        era5_de_6h; sibling-project-b, read-only; T-005 recent-years record)."""
+        return self._external("era5_de_6h")
 
-    # Old sibling-project-a artifacts — read-only. The europe climatology
-    # artifact is the L-001 failure case (missing longitude normalization +
-    # float noise); the grid checks must flag it loudly (T-001).
+    # Old predecessor-prototype (sibling-project-a) artifacts — read-only.
+    # The europe climatology artifact is the L-001 failure case (missing
+    # longitude normalization + float noise); the grid checks must flag it
+    # loudly (T-001).
 
     @property
     def external_prototype_climatology_europe(self) -> Path:
-        """OLD sibling-project-a climatology artifact (L-001 failure case: lon 0..42, noisy floats)."""
-        return RESEARCH_ROOT / "sibling-project-a/data/downloads/climatology/europe/data.zarr"
+        """OLD predecessor-prototype climatology artifact (L-001 failure case:
+        lon 0..42, noisy floats; local config key:
+        prototype_climatology_europe). Read-only."""
+        return self._external("prototype_climatology_europe")
 
     @property
     def external_prototype_forecast_pangu_europe(self) -> Path:
-        """OLD sibling-project-a Pangu Europe forecast artifact (normalized lon -12..42)."""
-        return RESEARCH_ROOT / "sibling-project-a/data/downloads/forecasts/pangu_europe_2022-01-01_2022-12-31/data.zarr"
+        """OLD predecessor-prototype Pangu Europe forecast artifact (normalized
+        lon -12..42; local config key: prototype_forecast_pangu_europe).
+        Read-only."""
+        return self._external("prototype_forecast_pangu_europe")
 
     @property
     def external_prototype_observations_europe(self) -> Path:
-        """OLD sibling-project-a ERA5 Europe observations artifact (normalized lon -12..42)."""
-        return RESEARCH_ROOT / "sibling-project-a/data/downloads/observations/europe_2022-01-01_2022-12-31/data.zarr"
+        """OLD predecessor-prototype ERA5 Europe observations artifact
+        (normalized lon -12..42; local config key:
+        prototype_observations_europe). Read-only."""
+        return self._external("prototype_observations_europe")
 
     # ------------------------------------------------------------------ #
     # Reports                                                             #

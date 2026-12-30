@@ -8,9 +8,9 @@ tickets: ["T-001"]
 tags: [xarray, grid, allclose, exact-join, dvc, silent-data-loss, check-design]
 milestone: "M1"
 outcome: "worked"
-context: "T-001 checked access path (wfe/data_access.py) on real WB2 GCS stores, local sibling holdings and the old sibling-project-a L-001 artifacts; 24 tests + 13 in-stage verifications; independent review 2026-12-23 (all 6 ACs verified, 19/37 reproduced)."
+context: "T-001 checked access path (wfe/data_access.py) on real WB2 GCS stores, local sibling holdings and the old predecessor-prototype (sibling-project-a) L-001 artifacts; 24 tests + 13 in-stage verifications; independent review 2026-12-23 (all 6 ACs verified, 19/37 reproduced)."
 why: "Measured (output/reports/grid_check_report.md, tests/test_data_access.py, independent review 2026-12-23, plus re-measurement for this learning): allclose passes where the float-exact inner join drops points — synthetic 7.5 vs 7.499999999999999, real WB2/local pair 28/81 survivors, L-001 artifact 19/37 with overlap noise <= 7.1e-15; de-noising raises survivors 19 -> 29 while 8 western longitudes stay missing. Presumed (review findings without dedicated reproduction cases): duplicate-coordinate crash bypassing GridReport, sub-step region-coverage leniency, ambiguous-vs-mixed compatibility; stale-report consequence of code-only DVC deps (deps verified by inspecting dvc.yaml, no stale re-run demonstrated)."
-revisit_if: "After the sibling-project-a longitude fix and after T-002: re-run the check stage on the fixed artifacts — the E1/E4 must-fail checks must then pass (37/37 survivors) — and confirm that data changes trigger re-runs via catalog checksums instead of leaving reports stale."
+revisit_if: "After the predecessor-prototype (sibling-project-a) longitude fix and after T-002: re-run the check stage on the fixed artifacts — the E1/E4 must-fail checks must then pass (37/37 survivors) — and confirm that data changes trigger re-runs via catalog checksums instead of leaving reports stale."
 ---
 
 # L-002: allclose is not enough — grid checks must simulate the exact inner join
@@ -27,7 +27,8 @@ We believed that a tolerance-based grid comparison (`numpy.allclose`, atol=1e-6)
 sufficient to guarantee that two datasets combine without silent data loss, and that
 the L-001 failure had a single cause that longitude normalization alone would fix.
 T-001 forced both beliefs into the open: the success criterion (written before
-building) demanded a check report that flags the known `sibling-project-a` failure
+building) demanded a check report that flags the known predecessor-prototype
+(sibling-project-a) failure
 mode on the old artifacts instead of passing silently.
 
 ## 2. Experiment
@@ -39,8 +40,8 @@ longitude convention, coordinate lengths, allclose, **exact inner-join simulatio
 region coverage. Wired as DVC stage `check_data_access`
 (`pipeline/01_check_data_access.py`), report to `output/reports/`.
 Data: real WB2 GCS stores (anonymous), local sibling holdings
-(`sibling-project-c`, `sibling-project-b`) and the old
-`sibling-project-a` L-001 artifacts (all read-only).
+(sibling-project-c, sibling-project-b) and the old
+predecessor-prototype (sibling-project-a) L-001 artifacts (all read-only).
 Metric: exact-join survivor counts and per-check statuses on real artifact pairs;
 24 tests (`tests/test_data_access.py`) + 13 in-stage verifications.
 Success criterion (written before, T-001): a stage run produces a check report for
@@ -111,7 +112,7 @@ no dedicated reproduction cases measured yet):**
 (`pipeline/01_check_data_access.py`, `wfe/data_access.py`, `wfe/paths.py`), not the
 data inputs (WB2 GCS stores, sibling zarr artifacts) — *measured by inspecting
 `dvc.yaml` on 2026-12-23*. Consequence *presumed* (no stale re-run demonstrated):
-when an input artifact changes (e.g. the `sibling-project-a` climatology is fixed),
+when an input artifact changes (e.g. the predecessor-prototype climatology is fixed),
 `dvc repro` does not re-run the stage and `output/reports/grid_check_report.*`
 goes stale silently, still showing the old verdict. Fix expected from T-002
 (`catalog.yaml` with SHA256 entries tracked by DVC, ADR-002/ADR-003).
@@ -187,7 +188,7 @@ dependencies); the check design itself implements the L-001 consequence, no new 
   until reproduced with dedicated test cases.
 - Until T-002 lands: what discipline prevents stale check reports (manual
   `dvc repro` after data changes; note in the cockpit)?
-- After the `sibling-project-a` longitude fix (separate task outside this repo):
+- After the predecessor-prototype (sibling-project-a) longitude fix (separate task outside this repo):
   re-run the E1/E4 pair — the must-fail checks must then pass (37/37 survivors);
   see `revisit_if`.
 - `check_grid` simulates the exact join only for longitude/latitude: do time/level

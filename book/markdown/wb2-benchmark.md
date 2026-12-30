@@ -47,15 +47,15 @@ region comparison).
 2. **Same averaging path:** mean over init times, latitude-weighted over the
    region, plotted as a lead-time curve.
 3. **Plot the comparison:** own curve against the WB2 reference curve
-   (demonstrated in `sibling-project-a/pipeline/05_analyse_results.py` for
-   Pangu 2022 — an old note there documents ~30 % RMSE deviation from
-   latitude weighting, addressed with the `UniformGridRegion`).
+   (demonstrated in the predecessor prototype's `pipeline/05_analyse_results.py`
+   (sibling-project-a) for Pangu 2022 — an old note there documents ~30 % RMSE
+   deviation from latitude weighting, addressed with the `UniformGridRegion`).
 4. **Explain deviations:** domain (region definition!), weights,
    climatology period, lead selection — every deviation must have a nameable
    cause.
 
 **Important caveat from the bug history:** the comparison is only as good as
-our own data basis. In the `sibling-project-a` prototype the ACC comparison
+our own data basis. In the predecessor prototype (sibling-project-a) the ACC comparison
 "ours vs. WB2 ref" ran on a mutilated domain (19 instead of 37 longitudes) —
 the curves still looked plausible. **Therefore: grid assertions before any
 comparison** (see [data requirements](data-requirements.md), learning L-001).
@@ -100,7 +100,7 @@ ERA5 T2M 2022 + buffer + land-sea mask, reference NetCDF), fingerprinted in
 
 - [x] Pick the reference file for the first use case (`ens_mean_vs_era5_240x121_2022.nc` for IFS ENS — done in T-003)
 - [x] Adopt WB2 region definitions (`weatherbench2.regions` semantics + `scripts/evaluate.py` boxes) as the common basis — done in T-003 (`wfe/regions.py`); 5 non-public boxes and the `_land` mask semantics calibrated empirically (see above)
-- [ ] Fix the open longitude bug in `sibling-project-a` (separate task) so
-      its Pangu-2022 comparison is clean again
+- [ ] Fix the open longitude bug in the predecessor prototype (sibling-project-a;
+      separate task outside this repo) so its Pangu-2022 comparison is clean again
 - [ ] Event-definition decision (absolute vs. climatological quantile) → first
       Brier use case with reliability diagrams (T-004)

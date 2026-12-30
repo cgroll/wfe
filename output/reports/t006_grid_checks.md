@@ -1,16 +1,16 @@
 ### T-006 grid/input checks — IFS ENS DE vs IFS Ext DE vs ERA5 DE (BEFORE any metric, L-001 rule)
 
-- **ifs_ens_de[0]** (`/home/user/research/sibling-project-b/data/inputs/swst/ifs_ens_de/2020-10-15.nc`)
+- **ifs_ens_de[0]** (`external://ifs_ens_de/2020-10-15.nc`)
   - sizes: `{'lead_hours': 85, 'latitude': 35, 'longitude': 37}`
   - longitude: convention **ambiguous**, range (6.0, 15.0)
   - latitude range: (47.0, 55.5)
   - ensemble dim: `None` | lead time: `{'name': 'lead_hours', 'dtype': 'int32', 'unit': None, 'size': 85, 'first_values': ['0', '3', '6', '9']}`
-- **ifs_ext_de[0]** (`/home/user/research/sibling-project-b/data/inputs/swst/ifs_ext_de/2022-03-07.nc`)
+- **ifs_ext_de[0]** (`external://ifs_ext_de/2022-03-07.nc`)
   - sizes: `{'lead_hours_t2m': 46, 'latitude': 6, 'longitude': 7, 'lead_hours_ws10': 185}`
   - longitude: convention **ambiguous**, range (6.0, 15.0)
   - latitude range: (48.0, 55.5)
   - ensemble dim: `None` | lead time: `None`
-- **era5_de_6h** (`/home/user/research/sibling-project-b/data/inputs/swst/era5_de_6h.nc`)
+- **era5_de_6h** (`external://era5_de_6h`)
   - sizes: `{'time': 11444, 'latitude': 35, 'longitude': 37}`
   - longitude: convention **ambiguous**, range (6.0, 15.0)
   - latitude range: (47.0, 55.5)

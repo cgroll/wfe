@@ -22,14 +22,18 @@
 #
 # external_datasets  optional second mapping: READ-ONLY references to holdings
 #                    OUTSIDE the project root (sibling projects). Fields:
-#                      description, source (path as given; relative forms resolve
-#                      against the project root at read time), sha256,
-#                      hash_method, size_bytes, fingerprinted (ISO date),
+#                      description, source (external://<key> — the logical key
+#                      resolves to the real absolute path via the GITIGNORED
+#                      local config wfe/external_paths.local.yaml, see
+#                      wfe/external_paths.example.yaml; plain relative path
+#                      forms resolve against the project root at read time),
+#                      sha256, hash_method, size_bytes, fingerprinted (ISO date),
 #                      read_only: true. Deliberately NO local_path/cloud_path:
 #                      no sync/pull/resolve operation can write to them, so the
 #                      inside-root guard for local_path does not apply here.
 #                    Register via register_external_dataset(); verify via
-#                    verify_external_checksum().
+#                    verify_external_checksum(). Missing local config or key
+#                    fails LOUDLY (CatalogError), never silently.
 #
 # Guard: local_path values are RESOLVED before the inside-root check — absolute
 # paths, relative '..' escapes and symlink escapes all raise (writes must stay
@@ -224,35 +228,35 @@ datasets:
     download_script: pipeline/01_t007_download.py
 external_datasets:
   external_ifs_ens_de:
-    description: 'IFS ENS DE (read-only sibling holding, sibling-project-b):
-      one NetCDF per init 2020-10-15..2026-06-26 daily, leads 0-360 h (3-hourly to
-      144 h, then 6-hourly; instantaneous), 35x37 grid (47-55.5 N, 6-15 E), t2m_control/t2m_mean/t2m_std
+    description: 'IFS ENS DE (read-only external holding, sibling-project-b): one
+      NetCDF per init 2020-10-15..2026-06-26 daily, leads 0-360 h (3-hourly to 144
+      h, then 6-hourly; instantaneous), 35x37 grid (47-55.5 N, 6-15 E), t2m_control/t2m_mean/t2m_std
       in degC, 51 members in the mean. Used by T-006 (paired RMSE vs IFS Extended
       Range). Never written by this repo.'
-    source: ../sibling-project-b/data/inputs/swst/ifs_ens_de
+    source: external://ifs_ens_de
     sha256: 51dd3e4fd54d3d2b30b07738804712f7943d35c67b3fde9bf324812784640eb8
     hash_method: directory
     size_bytes: 3741448194
     fingerprinted: '2026-12-24'
     read_only: true
   external_ifs_ext_de:
-    description: 'IFS Extended Range DE (read-only sibling holding, sibling-project-b):
+    description: 'IFS Extended Range DE (read-only external holding, sibling-project-b):
       one NetCDF per init 2022-03-07..2026-06-26 (Mon/Thu until 2023-06, daily since
       2023-07), t2m leads 24-1104 h daily = lead days 1-46 as the native S2S 24 h
       mean ending at lead_hours_t2m, 6x7 grid (48-55.5 N, 6-15 E, subset of the ENS
       grid points), degC; member count 51 until 2023-06-26, 101 from 2023-06-28. Used
       by T-006. Never written by this repo.'
-    source: ../sibling-project-b/data/inputs/swst/ifs_ext_de
+    source: external://ifs_ext_de
     sha256: c6e7a81d18aea88b4c652006e239309ee3f91dc55cba8046b43c0d0c13873b9a
     hash_method: directory
     size_bytes: 159139831
     fingerprinted: '2026-12-24'
     read_only: true
   external_era5_de_6h:
-    description: 'ERA5 DE truth (read-only sibling holding, sibling-project-b):
-      6-hourly t2m/ws10 2018-10..2026-07, 35x37 grid (47-55.5 N, 6-15 E), degC. Truth
-      for T-005 and T-006. Never written by this repo.'
-    source: ../sibling-project-b/data/inputs/swst/era5_de_6h.nc
+    description: 'ERA5 DE truth (read-only external holding, sibling-project-b): 6-hourly
+      t2m/ws10 2018-10..2026-07, 35x37 grid (47-55.5 N, 6-15 E), degC. Truth for T-005
+      and T-006. Never written by this repo.'
+    source: external://era5_de_6h
     sha256: 590edd9ad0e44335ad94a835f5c9883808b832a1a7a90838f1d6b1179e36cf35
     hash_method: file
     size_bytes: 78046771

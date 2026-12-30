@@ -24,10 +24,11 @@ all (only in winter?) and in which years? And then pick an example year that
 makes sense for the Brier score."
 
 **Data (all local, read-only — no downloads needed):**
-- `sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc` — WB2 ERA5
+- `external://wb2_t2m_de_6h` (sibling-project-b; real path via the gitignored
+  `wfe/external_paths.local.yaml`) — WB2 ERA5
   T2M Germany subset, **1979–2022**, 6-hourly, 6 lat × 9 lon grid
   (47.99–55.5 N, 3–15 E). Long climatology record.
-- `sibling-project-b/data/inputs/swst/era5_de_6h.nc` — ERA5 Germany,
+- `external://era5_de_6h` (sibling-project-b) — ERA5 Germany,
   **2018-10 – 2026-07**, 6-hourly, 35 × 37 grid. Covers recent years
   (incl. 2023–2026, beyond the WB2 record).
 

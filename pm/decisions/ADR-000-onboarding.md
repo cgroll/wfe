@@ -24,5 +24,5 @@
 | Publishing | GitHub Pages | **local** | ADR-001 |
 | Topology | monorepo | monorepo | — |
 
-- **Why:** the choices match the existing research-project ecosystem (DVC pipelines in `weather-forecast`, `sibling-project-d`, `climate-data`; MyST books) and the user's explicit instructions.
+- **Why:** the choices match the existing research-project ecosystem (DVC pipelines and MyST books across the sibling projects, e.g. sibling-project-d) and the user's explicit instructions.
 - **What would make us switch:** publishing need (→ ADR-001 revisit), a cross-cutting change requiring OpenSpec (→ ticketing ADR), or video briefings on demand.

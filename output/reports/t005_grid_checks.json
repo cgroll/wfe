@@ -4,7 +4,7 @@
   "summaries": [
     {
       "name": "wb2_t2m_de_6h",
-      "source": "/home/user/research/sibling-project-b/data/inputs/swst/wb2_t2m_de_6h.nc",
+      "source": "external://wb2_t2m_de_6h",
       "sizes": {
         "time": 64284,
         "longitude": 9,
@@ -32,7 +32,7 @@
     },
     {
       "name": "era5_de_6h",
-      "source": "/home/user/research/sibling-project-b/data/inputs/swst/era5_de_6h.nc",
+      "source": "external://era5_de_6h",
       "sizes": {
         "time": 11444,
         "latitude": 35,

@@ -1,16 +1,16 @@
 ### T-004 grid assertions (BEFORE any metric, L-001 rule)
 
-- **member forecast (wb2_ifs_ens_t2m_members_europe_2022m01)** (`/home/user/research/weather-forecast-evaluation/data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr`)
+- **member forecast (wb2_ifs_ens_t2m_members_europe_2022m01)** (`data/raw/wb2_ifs_ens_t2m_members_europe_2022m01.zarr`)
   - sizes: `{'time': 20, 'number': 50, 'prediction_timedelta': 61, 'longitude': 37, 'latitude': 27}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 75.0)
   - ensemble dim: `number` | lead time: `{'name': 'prediction_timedelta', 'dtype': 'int64', 'unit': 'hours', 'size': 61, 'first_values': ['0', '6', '12', '18']}`
-- **ERA5 truth (wb2_era5_t2m_europe_2022m01_truth)** (`/home/user/research/weather-forecast-evaluation/data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr`)
+- **ERA5 truth (wb2_era5_t2m_europe_2022m01_truth)** (`data/raw/wb2_era5_t2m_europe_2022m01_truth.zarr`)
   - sizes: `{'time': 137, 'longitude': 37, 'latitude': 27}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 75.0)
   - ensemble dim: `None` | lead time: `None`
-- **event thresholds** (`/home/user/research/weather-forecast-evaluation/data/processed/t004_event_thresholds_europe_2022m01.nc`)
+- **event thresholds** (`data/processed/t004_event_thresholds_europe_2022m01.nc`)
   - sizes: `{'init_time': 20, 'lead_time': 61, 'latitude': 27, 'longitude': 37, 'dayofyear': 366, 'hour': 4}`
   - longitude: convention **-180..180**, range (-12.0, 42.0)
   - latitude range: (36.0, 75.0)

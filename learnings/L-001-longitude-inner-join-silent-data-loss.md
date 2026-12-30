@@ -3,24 +3,26 @@ id: L-001
 date: 2026-12-23
 type: experiment
 status: assessed
-workstream: "n/a — investigation in ../sibling-project-a"
+workstream: "n/a — investigation in the predecessor prototype (sibling-project-a)"
 tickets: ["T-001"]
 tags: [xarray, grid, weatherbench2, debugging, silent-data-loss]
 milestone: "M1"
 outcome: "failed"
-context: "Offline ACC evaluation europe_2022_v1 in sibling-project-a (Pangu vs ERA5, 2022, Europe subset)"
+context: "Offline ACC evaluation europe_2022_v1 in the predecessor prototype (sibling-project-a) (Pangu vs ERA5, 2022, Europe subset)"
 why: "Measured: bitwise coordinate comparison of the zarr artifacts plus reproduction of the ACC subtraction; the join behaviour was verified against the installed weatherbench2 source."
-revisit_if: "After the longitude fix in sibling-project-a: re-run the Europe 2022 ACC and compare against the WB2 reference curve — the curves must then match on the full domain."
+revisit_if: "After the longitude fix in the predecessor prototype (sibling-project-a): re-run the Europe 2022 ACC and compare against the WB2 reference curve — the curves must then match on the full domain."
 ---
 
 # L-001: xarray inner joins on float-exact coordinates silently drop grid points
 
-> **Cockpit one-liner:** the ACC evaluation in `sibling-project-a` did not run
+> **Cockpit one-liner:** the ACC evaluation in the predecessor prototype
+> (sibling-project-a) did not run
 > on the configured Europe domain but on 19 of 37 longitudes — without any
 > error. Grid assertions before every evaluation are now mandatory (T-001).
 
 ## 1. Hypothesis
-We believed the evaluation results in `sibling-project-a` were computed on the
+We believed the evaluation results in the predecessor prototype
+(sibling-project-a) were computed on the
 configured region (Europe, lon −12.5..42.5 °E). We wanted to verify this
 because the ACC values looked plausible but the climatology artifact had a
 suspicious shape (29 instead of 37 longitudes).
@@ -30,8 +32,9 @@ Setup: inspected the local zarr artifacts (observations, forecast,
 climatology) and the evaluation outputs; read the installed `weatherbench2`
 source (`metrics.py` ACC, `evaluation.py`); read the longitude coordinates of
 all five WB2 GCS sources; reproduced the ACC subtraction
-(`forecast - climatology`) on the real artifacts. Data: local artifacts under
-`sibling-project-a/data/` plus anonymous reads of `gs://weatherbench2`.
+(`forecast - climatology`) on the real artifacts. Data: local artifacts of
+the predecessor prototype (sibling-project-a) plus anonymous reads of
+`gs://weatherbench2`.
 Success criterion (written before): identify whether and where coordinates
 mismatch, and whether the evaluation silently dropped grid points.
 
@@ -80,7 +83,8 @@ mandatory design element of this project.
 - [x] Updated: `PROJECT.md` · T-001 · cockpit · `book/markdown/data-requirements.md`
 
 ## 6. Open questions
-- Fix in `sibling-project-a` itself (separate task outside this repo):
+- Fix in the predecessor prototype (sibling-project-a) itself (separate task
+  outside this repo):
   add the normalization block to `02_extract_climatology.py` and
   `_select_region` in `06_evaluate_online.py`, plus a climatology grid
   assertion; then re-run and compare against the WB2 reference.

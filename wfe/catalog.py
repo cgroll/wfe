@@ -41,7 +41,7 @@ from pathlib import Path
 
 import yaml
 
-from wfe.paths import ProjPaths
+from wfe.paths import ExternalPathsError, ProjPaths, external_path
 
 SCHEMA_VERSION = 1
 
@@ -79,14 +79,18 @@ CATALOG_HEADER = """\
 #
 # external_datasets  optional second mapping: READ-ONLY references to holdings
 #                    OUTSIDE the project root (sibling projects). Fields:
-#                      description, source (path as given; relative forms resolve
-#                      against the project root at read time), sha256,
-#                      hash_method, size_bytes, fingerprinted (ISO date),
+#                      description, source (external://<key> — the logical key
+#                      resolves to the real absolute path via the GITIGNORED
+#                      local config wfe/external_paths.local.yaml, see
+#                      wfe/external_paths.example.yaml; plain relative path
+#                      forms resolve against the project root at read time),
+#                      sha256, hash_method, size_bytes, fingerprinted (ISO date),
 #                      read_only: true. Deliberately NO local_path/cloud_path:
 #                      no sync/pull/resolve operation can write to them, so the
 #                      inside-root guard for local_path does not apply here.
 #                    Register via register_external_dataset(); verify via
-#                    verify_external_checksum().
+#                    verify_external_checksum(). Missing local config or key
+#                    fails LOUDLY (CatalogError), never silently.
 #
 # Guard: local_path values are RESOLVED before the inside-root check — absolute
 # paths, relative '..' escapes and symlink escapes all raise (writes must stay
@@ -536,10 +540,24 @@ def get_external_entry(name: str, *, root: str | Path | None = None, catalog_pat
 
 
 def external_source_path(entry: dict, *, root: str | Path | None = None) -> Path:
-    """Absolute path of an external entry's source (relative forms resolve against root)."""
+    """Absolute path of an external entry's source.
+
+    ``external://<key>`` sources resolve to the real absolute path via the
+    gitignored local config (:func:`wfe.paths.external_path`) — loud
+    :class:`CatalogError` when the config or key is missing. Plain
+    relative/absolute path sources resolve against the project root as
+    before.
+    """
     root = resolve_root(root)
-    src = Path(entry["source"])
-    return (src if src.is_absolute() else root / src).resolve()
+    src = str(entry["source"])
+    if src.startswith("external://"):
+        key = src[len("external://"):]
+        try:
+            return external_path(key, root=root)
+        except ExternalPathsError as e:
+            raise CatalogError(str(e)) from e
+    src_path = Path(src)
+    return (src_path if src_path.is_absolute() else root / src_path).resolve()
 
 
 def register_external_dataset(
@@ -554,10 +572,16 @@ def register_external_dataset(
 
     The source is fingerprinted read-only (file SHA256 / directory manifest) and
     stored in the catalog's 'external_datasets' section with ``read_only: true``
-    and NO local_path — nothing can write to it through the catalog. The source
-    string is stored as given; relative forms (e.g. '../sibling/data') resolve
-    against the project root at read time, portable across checkouts with the
-    same sibling layout (the same assumption wfe/paths.py RESEARCH_ROOT makes).
+    and NO local_path — nothing can write to it through the catalog.
+
+    Source forms:
+    - ``external://<key>`` (recommended): the logical key resolves to the real
+      absolute path via the GITIGNORED local config
+      ``wfe/external_paths.local.yaml`` (:func:`wfe.paths.external_path`), so
+      no local path is stored in the tracked catalog. Missing config or key
+      fails loudly (CatalogError).
+    - plain relative/absolute paths (e.g. '../sibling/data'): stored as given,
+      relative forms resolve against the project root at read time.
 
     Refuses sources that resolve INSIDE the project root (those must be regular
     datasets via :func:`register_dataset`) — loud, no guessing. The catalog file
@@ -566,8 +590,16 @@ def register_external_dataset(
     root = resolve_root(root)
     path = catalog_file(root, catalog_path)
     catalog = load_catalog(root=root, catalog_path=path)
-    resolved = Path(source_path)
-    resolved = (resolved if resolved.is_absolute() else root / resolved).resolve()
+    source_str = str(source_path)
+    if source_str.startswith("external://"):
+        key = source_str[len("external://"):]
+        try:
+            resolved = external_path(key, root=root).resolve()
+        except ExternalPathsError as e:
+            raise CatalogError(str(e)) from e
+    else:
+        resolved = Path(source_str)
+        resolved = (resolved if resolved.is_absolute() else root / resolved).resolve()
     if resolved.is_relative_to(root.resolve()):
         raise CatalogError(
             f"external source {source_path!r} resolves to {resolved}, INSIDE the project root "
@@ -577,7 +609,7 @@ def register_external_dataset(
     external = catalog.setdefault("external_datasets", {})
     existing = external.get(name, {})
     entry = copy.deepcopy(existing)
-    entry["source"] = str(source_path)
+    entry["source"] = source_str
     if description is not None and entry.get("description") != description:
         entry["description"] = description
     entry["read_only"] = True

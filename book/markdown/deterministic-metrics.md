@@ -22,7 +22,7 @@ $$
 | Standard in NWP; WB2 reference files exist | Says nothing about systematic offset (bias) on its own |
 | | Averaging over region/time hides spatial patterns |
 
-**Practical pitfall (from `sibling-project-a`):** for regional subsets the
+**Practical pitfall (from the predecessor prototype, sibling-project-a):** for regional subsets the
 grid cells must be **latitude-weighted** (cell area ∝ cos φ). WB2's default
 weights extend cell bounds to ±90° — on a pre-cut subset that gives wrong
 weights and deviating RMSE values (there, a custom `UniformGridRegion` with
@@ -72,7 +72,7 @@ climatology there is no ACC. In practice (WB2) this is the ERA5 climatology
 climatology is passed as a dataset and selected per valid time via
 `dayofyear`/`hour`. Warning: WB2 does **not** spatially align the climatology
 with the forecast — mismatched coordinates (see the longitude bug in
-`sibling-project-a`, learning L-001) cause silent inner joins.
+the predecessor prototype (sibling-project-a), learning L-001) cause silent inner joins.
 
 ## Worked example: paired RMSE comparison of two forecast products (T-006)
 
