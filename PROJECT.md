@@ -18,10 +18,12 @@ ADR-003 (DVC tracks catalog entry + SHA256, not data; hash change triggers
 metric. Book pages: `project-overview.md` (dashboard style per user feedback),
 `data-catalog-explained.md`. Teacher agent iterated 4× on user communication.
 
-**In flight:** none. **Checkpoint committed: `bb1e1a9` (2026-12-24)** —
-M2 (Germany use cases) + M3 groundwork (T-009 AUC vs Brier, T-010 Teacher
-explainer). Working tree clean except ignored data/scratch. Next: M3 own-metric
-design (with user) or T-008 (offline evaluation stages, drafted). **Done since last commit:** M2 complete (T-005/T-006/T-007,
+**In flight:** none. **Public checkpoint pushed (2026-12-24):** repo
+`cgroll/wfe` (public) after T-011 privacy cleanup — external paths
+externalized to a gitignored local config, private names neutralized,
+history rewritten (author identity sanitized to noreply), final scans clean,
+283/283 tests green. Next: M3 own-metric design (with user) or T-008
+(offline evaluation stages, drafted). **Done since last commit:** M2 complete (T-005/T-006/T-007,
 learnings L-006..L-008) + T-009 (ROC-AUC vs Brier head-to-head on real data:
 pooled AUC 0.900 both models days 1-15, Ext tail 0.586; Murphy BS 0.1108 =
 REL 0.0375 - RES 0.1119 + UNC 0.1852; divergence demo AUC invariant at
